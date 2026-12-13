@@ -1374,144 +1374,144 @@
  },
  "img": {
   "00_headline_final_test": [
-   1792,
-   806
+   1969,
+   884
   ],
   "00_pipeline": [
-   2584,
-   587
+   2840,
+   644
   ],
   "01_prices_vs_returns": [
-   2383,
-   766
+   2576,
+   797
   ],
   "01_universe": [
-   2386,
-   766
+   2579,
+   797
   ],
   "01_windows": [
-   2386,
-   1044
+   1642,
+   972
   ],
   "02_beta_distribution": [
-   1990,
-   766
+   2579,
+   950
   ],
   "02_cluster_map_W01": [
-   2782,
-   1303
+   2496,
+   1016
   ],
   "02_clusterer_comparison": [
-   2386,
-   726
+   2573,
+   884
   ],
   "02_example_pair_XLE_XOP": [
-   2379,
-   1303
+   1512,
+   852
   ],
   "02_multiple_testing": [
    1350,
    600
   ],
   "02_pca_variance": [
-   2386,
-   766
+   2579,
+   928
   ],
   "02_selection_funnel": [
-   1989,
-   806
+   2185,
+   884
   ],
   "03_annotated_trade": [
-   2179,
-   905
+   1251,
+   709
   ],
   "03_cost_stress_train_val": [
-   2386,
-   766
+   2579,
+   950
   ],
   "03_equity_train_val": [
-   2584,
-   845
+   1639,
+   819
   ],
   "03_exit_reasons": [
-   2386,
-   726
+   1261,
+   950
   ],
   "04_label_balance": [
-   1990,
-   686
+   1261,
+   950
   ],
   "04_random_filters": [
-   2386,
-   766
+   1577,
+   950
   ],
   "04_roc_curves": [
-   1158,
-   1044
+   905,
+   956
   ],
   "04_shap_importance": [
-   2386,
-   806
+   1261,
+   950
   ],
   "04_threshold_sweep": [
-   2584,
-   806
+   2579,
+   950
   ],
   "05_t_stats": [
-   1993,
-   806
+   1795,
+   950
   ],
   "05_test_by_year": [
-   1990,
-   766
+   1249,
+   731
   ],
   "05_test_cost_stress": [
-   2188,
-   806
+   2405,
+   884
   ],
   "05_test_equity_drawdown": [
-   2378,
-   1403
+   1248,
+   731
   ],
   "06_exits": [
    1050,
    510
   ],
   "06_grid_entry_stop": [
-   1311,
-   625
+   1265,
+   768
   ],
   "06_gross_vs_net": [
-   2188,
-   806
+   1259,
+   709
   ],
   "06_net_by_gap": [
-   1990,
-   766
+   2579,
+   950
   ],
   "06_research_summary": [
    1650,
    600
   ],
   "06_second_look": [
-   1792,
-   766
+   1969,
+   841
   ],
   "06_variants_train_vs_val": [
-   1773,
-   1204
+   1261,
+   950
   ],
   "A1_grid_exit_timeout": [
-   1311,
-   625
+   1265,
+   768
   ],
   "A2_variants_sharpe_train_vs_val": [
-   1275,
-   750
+   1261,
+   950
   ],
   "A3_shap_distribution_test": [
-   1600,
-   960
+   1264,
+   950
   ],
   "A4_baseline_equity_official": [
    1950,
@@ -1534,8 +1534,8 @@
    608
   ],
   "A9_phase6_example_pair": [
-   1840,
-   768
+   1251,
+   709
   ]
  }
 }

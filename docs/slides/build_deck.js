@@ -1,6 +1,6 @@
 // Builds the presentation deck from the saved charts and numbers.
 // Run from the repo root, after `python -m scripts.presentation_figures`:
-//   npm install pptxgenjs   (once, anywhere on NODE_PATH)
+//   npm install pptxgenjs jszip   (once, anywhere on NODE_PATH)
 //   node docs/slides/build_deck.js
 // Output: docs/slides/ETF_Pairs_Arbitrage_Presentation.pptx
 //
@@ -92,6 +92,7 @@ function img(s, name, b, top = false) {
   const [pw, ph] = DATA.img[name];
   const r = Math.min(b.w / pw, b.h / ph);
   const iw = pw * r, ih = ph * r;
+  if (process.env.SLOTS) console.log(`slot ${name} ${b.w.toFixed(2)} x ${b.h.toFixed(2)} -> ${iw.toFixed(2)} x ${ih.toFixed(2)}`);
   s.addImage({ path: path.join(FIG, name + ".png"), x: b.x + (b.w - iw) / 2, y: top ? b.y : b.y + (b.h - ih) / 2, w: iw, h: ih, altText: name.replace(/_/g, " ") });
 }
 function stack(b, frac = 0.5, gap = 0.15) {
@@ -120,6 +121,7 @@ function imgPanel(s, b, title, name, note, noteY) {
   const [pw, ph] = DATA.img[name];
   const r = Math.min(inner.w / pw, (inner.h - (note ? 0.75 : 0)) / ph);
   const iw = pw * r, ih = ph * r;
+  if (process.env.SLOTS) console.log(`slot ${name} ${inner.w.toFixed(2)} x ${(inner.h - (note ? 0.75 : 0)).toFixed(2)} -> ${iw.toFixed(2)} x ${ih.toFixed(2)}`);
   s.addImage({ path: path.join(FIG, name + ".png"), x: inner.x + (inner.w - iw) / 2, y: inner.y, w: iw, h: ih, altText: name.replace(/_/g, " ") });
   if (note) s.addText(note, { x: b.x, y: noteY || inner.y + ih + 0.15, w: b.w, h: 0.6, fontSize: 13, color: HEX.ink, align: "center", valign: "middle", isTextBox: true, margin: 4,
     line: { color: HEX.accent, width: 1, dashType: "dash" }, objectName: "panel takeaway" });
@@ -363,20 +365,20 @@ r = step(6, "Before any ML", { who: "Lincoln",
   why: "The brief asks us to beat simpler baselines, and ML needs a target to improve on",
   notes: "LINCOLN (0:35). Before any machine learning, our cluster pairs made 3.4% on training years, while cointegration-only lost 10.7% and distance lost 19.6%. But on validation even ours lost 1%, and nothing beat cash. We left the distance baseline exactly as the textbook describes it. Quietly improving the method you're trying to beat makes the comparison meaningless." });
 {
-  const [a, b] = stack(r.box, 0.7);
+  const [a, b] = split(r.box, 0.64, 0.45);
   img(r.s, "03_equity_train_val", a);
-  const tw = 9.0;
-  table(r.s, [["Total return", "Our pairs", "Coint only", "Distance", "Cash"], ["Train 2012-20", "+3.4%", "-10.7%", "-19.6%", "0.0%"], ["Validation 2021-23", "-1.0%", "-22.8%", "-3.9%", "0.0%"]],
-    { x: b.x + (b.w - tw) / 2, y: b.y, w: tw, colW: [2.6, 1.6, 1.6, 1.6, 1.6], size: 13, rowH: 0.36, name: "baseline table" });
+  table(r.s, [["Total return", "Train", "Validation"], ["Our pairs", "+3.4%", "-1.0%"], ["Coint only", "-10.7%", "-22.8%"],
+    ["Distance", "-19.6%", "-3.9%"], ["Cash", "0.0%", "0.0%"]],
+    { x: b.x, y: b.y + (b.h - 5 * 0.5) / 2, w: b.w, colW: [b.w - 2.6, 1.2, 1.4], size: 14, rowH: 0.5, hl: [1], name: "baseline table" });
 }
 
 r = step(6, "How trades end", { who: "Lincoln",
   kf: "Only about 1 in 4 trades converge and about a third hit the stop",
-  notes: "LINCOLN (0:20). On the left, how trades end for each strategy. On the right, the same thing as the label the ML model learns: only about one signal in four converges. That gave the ML filter its job: skip the signals that won't converge." });
+  notes: "LINCOLN (0:20). On the left, how trades end for each strategy, on training and validation years. On the right, the same thing as the label the ML model learns: only about one signal in four converges. That gave the ML filter its job: skip the signals that won't converge." });
 {
-  const [a, b] = stack(r.box, 0.5);
-  img(r.s, "03_exit_reasons", a);
-  img(r.s, "04_label_balance", b);
+  const [a, b] = split(r.box, 0.5, 0.35);
+  img(r.s, "03_exit_reasons", a, true);
+  img(r.s, "04_label_balance", b, true);
 }
 
 r = step(6, "Sensitivity to costs", { who: "Lincoln",
@@ -448,18 +450,18 @@ r = step(7, "Is it skill or luck?", { who: "Qingya",
   kf: "Accuracy fell from AUC 0.88 on training years to 0.51 on the test: a coin flip",
   notes: "QINGYA (0:35). On the left, 200 random filters with the same trade count. On validation 48% beat the model; on the test 72% did. On the right, the ROC curves: 0.88 on training years, 0.58 on validation, 0.51 on the test. The model memorised noise in the training years." });
 {
-  const [a, b] = split(r.box, 0.67, 0.25);
-  img(r.s, "04_random_filters", a);
-  img(r.s, "04_roc_curves", b);
+  const [a, b] = split(r.box, 0.62, 0.35);
+  img(r.s, "04_random_filters", a, true);
+  img(r.s, "04_roc_curves", b, true);
 }
 
 r = step(7, "What the model used", { who: "Qingya",
   kf: "Its top drivers were days into the window and spread size: influence, not proof of an edge",
   notes: "QINGYA (0:20). SHAP shows how much each feature moved the model's prediction. Left, the average influence on validation and test; right, every test signal. Days since the window started, spread size, correlation and half-life matter most. That tells us what the model used, not that it had an edge." });
 {
-  const [a, b] = split(r.box, 0.64, 0.25);
-  img(r.s, "04_shap_importance", a);
-  img(r.s, "A3_shap_distribution_test", b);
+  const [a, b] = split(r.box, 0.5, 0.35);
+  img(r.s, "04_shap_importance", a, true);
+  img(r.s, "A3_shap_distribution_test", b, true);
 }
 
 // ================================================================== 8. final test
@@ -553,7 +555,7 @@ r = step(9, "What helped and what hurt", { who: "Lincoln",
     { name: "Validation, 2x costs", labels: names, values: keys.map(k => V[k][3]) },
   ], { x: M + 0.4, y: r.box.y, w: r.box.w - 0.8, h: r.box.h, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent, HEX.tint], showValue: true,
     dataLabelPosition: "outEnd", dataLabelFormatCode: PCT1, valAxisLabelFormatCode: "0\"%\"", valAxisMinVal: -20, valAxisMaxVal: 5, catAxisLabelPos: "low",
-    showLegend: true, legendPos: "t", ...chartText, dataLabelFontSize: 11, catAxisLabelFontSize: 12, objectName: "variants chart" });
+    showLegend: true, legendPos: "t", ...chartText, dataLabelFontSize: 11, catAxisLabelFontSize: 12, barGapWidthPct: 50, objectName: "variants chart" });
 }
 
 r = step(9, "Cost-aware entry across all periods", { who: "Lincoln",
@@ -658,5 +660,10 @@ pres.writeFile({ fileName: OUT }).then(async () => {
     const { applyTheme } = require(theme);
     await applyTheme(OUT, THEME);
   }
+  // Drop the empty folder entries pptxgenjs writes into the zip: some cloud viewers (OneDrive, SharePoint) refuse files that have them.
+  const JSZip = require("jszip");
+  const zip = await JSZip.loadAsync(fs.readFileSync(OUT));
+  Object.keys(zip.files).filter(k => zip.files[k].dir).forEach(k => zip.remove(k));
+  fs.writeFileSync(OUT, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   console.log(`Wrote ${OUT} (${SLIDE_NO} slides)`);
 });

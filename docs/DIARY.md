@@ -521,3 +521,19 @@ The correlation numbers come from the frozen price file and are descriptive only
 **Why.** Judges follow the method more easily when the economics comes first. Showing correlation breaking in 2021 also explains the stop-losses later in the talk.
 
 **Follow-up (13 Dec, Lincoln).** "Why machine learning" moved from step 1 to the start of step 7, right after the baseline results, and was redrawn as four horizontal rows instead of big numbers: moving together is not enough (distance pairs lost on train and validation), our pairs are better but not good (+3.4% train, -1.0% validation), most signals fail (23% converge, 33% hit the stop), and the question for ML. It now uses only numbers the audience has already seen, so the case for ML follows from the baseline.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: full formatting check of the deck
+
+**Challenge.** Lincoln asked for a slide-by-slide check before the deck goes to judges. Most charts were drawn about twice as large as the space they fill on the slide, then shrunk to fit. Their text ended up at 4 to 6 point, and several value labels collided with bars, titles or legends. Five charts were copies of earlier phases' figures, each in its own style.
+
+**What we did.**
+- Every matplotlib chart is now drawn at the exact size it fills on its slide, in Carlito (a Calibri match), so its text reads at the same size as the native PowerPoint charts.
+- We added headroom above bar labels and moved legends off the data. Annotations got white backing, and the dense OPTICS zoom now places its ticker labels so they don't overlap.
+- We redrew the five copied figures in the same style from their saved outputs: the two rule grids, the variant Sharpe scatter, the EWH / MCHI pair and the SHAP distribution. The SHAP values are recomputed read-only from the frozen model on Phase V's own sample, and the script checks they match the saved importance.
+- "Before any ML" no longer shows the ML filter's validation line, which belongs to step 7 and contradicted the slide's message.
+- "How trades end", "Is it skill or luck?" and "What the model used" were re-laid out side by side so each chart gets real space.
+- The build now strips empty folder entries from the .pptx, which some cloud viewers reject. A new `scripts/presenter_running_order.py` builds the presenter script's timing table from the slide notes.
+
+No number, result or model changed.
+
+**Why.** Judges read charts before they hear the talk. Labels they can't read, or that sit on top of each other, cost credibility that the analysis has earned.
