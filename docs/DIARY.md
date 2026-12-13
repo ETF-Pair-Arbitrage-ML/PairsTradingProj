@@ -492,3 +492,17 @@ re-plotting the research charts that `research/` already makes (they are copied 
 **What we did.** Lincoln asked to put two slides on one page only where the content truly overlaps, and pointed to a case-competition deck that groups content into titled blocks. Five pairs were merged, each into two side-by-side panels with a header bar and a one-line takeaway in a dashed box: the two example trades, final test results with cost stress, equity with year-by-year returns, profit per trade with profit by exit type, and the two tuning heatmaps. The deck went from 44 to 39 slides and the talk from about 20:20 to about 20:00 (about 18:15 with the skip list). Every chart is still used.
 
 **Why.** One setting, one slide: the presenter makes the point once and the judge sees all the evidence together. Other slides stayed separate because each makes a different point.
+
+## 12 Dec 2026 · Phase VII · Lincoln: a black, professional look for the app
+
+**Asked for:** a more stylish app with a black background and cool animations, still professional.
+**Chose:** Streamlit's own dark theme set to pure black (`.streamlit/config.toml`, Inter font, one blue accent),
+plus a small CSS layer in `app/lib/theme.py`: content fades up as a page loads, KPI cards lift and glow on hover,
+page titles carry a slow gradient shimmer, a thin animated gradient bar runs under the header, and the overview opens
+with a hero block. Every chart uses one dark Plotly template, and Syahid's chart colours were brightened (colours
+only) so lines that were dark grey on white don't vanish on black.
+**Why:** judges see the app live. A consistent dark look with restrained motion reads as a finished product, while
+the numbers and wording stay exactly as before.
+**Rejected:** heavy effects (particles, parallax, auto-playing charts) that distract from the results or slow a free
+server; a custom front-end framework (not supported on Streamlit Community Cloud). Motion turns off for visitors
+whose system asks for reduced motion.
