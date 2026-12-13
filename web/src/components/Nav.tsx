@@ -14,6 +14,7 @@ export const NAV = [
   { href: "/model", label: "Final test" },
   { href: "/screener", label: "Screener" },
   { href: "/methodology", label: "Methodology" },
+  { href: "/quiz", label: "Quiz" },
 ];
 
 export const REPO = "https://github.com/ETF-Pair-Arbitrage-ML/PairsTradingProj";

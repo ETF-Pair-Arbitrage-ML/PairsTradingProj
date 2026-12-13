@@ -3,7 +3,7 @@ import Logo from "./Logo";
 import { REPO } from "./Nav";
 
 const COLS = [
-  { title: "Research", links: [["Universe map", "/universe"], ["Correlation heatmap", "/universe#heatmap"], ["Pair explorer", "/pairs"], ["Methodology", "/methodology"]] },
+  { title: "Research", links: [["Universe map", "/universe"], ["Correlation heatmap", "/universe#heatmap"], ["Pair explorer", "/pairs"], ["Methodology", "/methodology"], ["Judge prep quiz", "/quiz"]] },
   { title: "Results", links: [["Backtest vs baselines", "/backtest"], ["Final test and model", "/model"], ["Pair screener", "/screener"]] },
   { title: "Tools", links: [["Pair lab", "/lab"], ["What-if rules", "/backtest#what-if"], ["News tracker (demo)", "/news"], ["Engine API docs", `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "")}/docs`]] },
 ];
