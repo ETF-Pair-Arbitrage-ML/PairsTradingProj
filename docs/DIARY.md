@@ -537,3 +537,18 @@ The correlation numbers come from the frozen price file and are descriptive only
 No number, result or model changed.
 
 **Why.** Judges read charts before they hear the talk. Labels they can't read, or that sit on top of each other, cost credibility that the analysis has earned.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: names off the slides, Lincoln's edits into the code
+
+**Challenge.** Lincoln edited two slides by hand in PowerPoint and asked for the presenter names to come off the slides, because the team will decide for itself who presents which steps. A hand edit to the .pptx is lost the next time the deck is rebuilt from code, and the presenter script and speaker notes still assigned every slide to a person.
+
+**What we did.**
+- Carried Lincoln's edits into `build_deck.js` so a rebuild keeps them. The closing slide is now "Thank You" with the three links in two columns (bold labels), and slide 2 sits on a plain layout without empty placeholders.
+- Removed the presenter name from the footer of every step slide and from the start of every speaker note (notes now open with the time only, for example "(0:35)").
+- The presenter script no longer assigns slides to people. It has a time-per-step table so the team can split the talk, and the Q&A section lists which slides to flip back to for each topic. `scripts/presenter_running_order.py` prints the same per-step table.
+- PowerPoint had switched the cost chart on "Costs eat the edge" to bracket negatives. We kept minus signs, which match every other chart in the deck.
+- The title slide keeps the three names.
+
+No number, result or model changed. The talk is still 20:55 in full and 18:35 with the seven "skip if long" slides.
+
+**Why.** Code is the source of the deck, so edits have to live there. Leaving the split to the team means nobody has to re-edit slides if they change who presents what.
