@@ -467,6 +467,32 @@ saved files, so a grader can check that each picture matches the results. Nothin
 **Rejected:** putting plain-English explanations on the slides (judges know the terms; it costs time), and
 re-plotting the research charts that `research/` already makes (they are copied instead).
 
+## 12 Dec 2026 · Phase VIII · Lincoln's Claude: restyle the deck so it reads like ours, not a template
+
+**Challenge.** The first deck looked machine-made: the same title-bullets-chart layout on every slide, colon titles, cards and circles, and a different colour for every strategy.
+
+**What we did.** Lincoln asked for a clean finance style. Every slide is now white with one accent colour. Our strategy is drawn in that accent and every baseline in grey, in the native charts and in every matplotlib chart. Titles state the finding. Comparisons, rules and results moved from bullet lists into tables, and some slides are now just big numbers or one full-width chart. The text and speaker notes got a plain-language pass that strips stock phrases. The main deck has 25 slides, because the headline chart got its own slide. No number changed: everything still comes from `deck_data.json` and the saved results.
+
+**Why.** Judges read the design before the content. One accent colour lets them spot our line on any chart without a legend, and tables are faster to scan than bullets when we compare strategies.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: present the method step by step, with no appendix
+
+**Challenge.** The restyled deck told judges what we found but not how we got there, half the evidence sat in a 30-slide appendix nobody would see, and the long finding-style titles made the slides hard to scan.
+
+**What we did.** Lincoln asked for a methodology talk: first we did A, how and why, then B. The deck now runs in 11 steps (problem, data and safeguards, grouping, pair selection, backtester, baseline, ML filter, final test, diagnose and optimise, live demo, learnings) over 44 slides. Each slide has a short title, a "Key finding" box that says what the slide is there to show (only on chart slides), and one or two charts or a table, centred. The first slide of each step has HOW and WHY one-liners; the explanation is in the speaker notes. Every former appendix chart is now in the body, and nine comparisons are drawn natively in PowerPoint from `deck_data.json` (multiple testing, the funnel, models tried, filter on and off, final test, test cost stress, exits, variants, cost-aware entry). The data step has its own safeguards table: look-ahead, next-day execution, feature and label leakage, a sealed test, frozen data, and survivorship bias marked as not fixed. The presenter script's running order was rebuilt to match, with eight "skip if long" slides that bring 20 minutes down to about 18.
+
+**Why.** The brief grades the method as much as the result, and a judge who sees the safeguards and the random-filter test before the final number trusts the final number more. Short titles plus a key-finding box keep each slide to one point.
+
+**Rejected.** Keeping an appendix (Lincoln: everything in the body), and reusing charts that duplicate another one (Syahid's PCA and clusterer copies, the baseline equity curve, the research originals that the native charts redraw).
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: merge slides that make the same point
+
+**Challenge.** At 44 slides, some ideas were split over two slides that a presenter would explain in one go, for example the two tuning heatmaps.
+
+**What we did.** Lincoln asked to put two slides on one page only where the content truly overlaps, and pointed to a case-competition deck that groups content into titled blocks. Five pairs were merged, each into two side-by-side panels with a header bar and a one-line takeaway in a dashed box: the two example trades, final test results with cost stress, equity with year-by-year returns, profit per trade with profit by exit type, and the two tuning heatmaps. The deck went from 44 to 39 slides and the talk from about 20:20 to about 20:00 (about 18:15 with the skip list). Every chart is still used.
+
+**Why.** One setting, one slide: the presenter makes the point once and the judge sees all the evidence together. Other slides stayed separate because each makes a different point.
+
 ## 12 Dec 2026 · Phase VII · Lincoln: a black, professional look for the app
 
 **Asked for:** a more stylish app with a black background and cool animations, still professional.
@@ -480,3 +506,34 @@ the numbers and wording stay exactly as before.
 **Rejected:** heavy effects (particles, parallax, auto-playing charts) that distract from the results or slow a free
 server; a custom front-end framework (not supported on Streamlit Community Cloud). Motion turns off for visitors
 whose system asks for reduced motion.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: open with the problem, the economics and why ML
+
+**Challenge.** The deck went straight from the question to the data. A judge never saw why two ETFs should move together in the first place, or why correlation alone doesn't answer the question, so the ML step had no clear reason to exist.
+
+**What we did.** Lincoln asked for the opening to follow our thinking in order. Slide 1 is now the project title, team and date, and slide 2 is the problem statement on its own. Step 1 has three slides:
+- The trade we automate, with the system phases beside it in one slide (the old trade and pipeline slides merged).
+- Why these pairs move together: six pairs our screen picked, the economic driver each pair shares and what can split it, and a native chart of each pair's six-month rolling correlation from 2014 to 2026. EWH / MCHI fell to 0.48 in September 2021, during China's tech crackdown.
+- Why machine learning: near-twin distance pairs lose $2.66 a trade after costs, our pairs earn $2-5 before costs, and only 23% of signals converge. So the ML question is which signals will converge.
+
+The correlation numbers come from the frozen price file and are descriptive only: the strategy never uses them. The demo and closing slides now point to the new website and its engine API (docs, error handling, /health and /metrics). The "no API or monitoring" limitation was replaced, and the Streamlit app stays as a backup. The deck is 41 slides: 21 minutes in full, about 18:40 with the seven "skip if long" slides.
+
+**Why.** Judges follow the method more easily when the economics comes first. Showing correlation breaking in 2021 also explains the stop-losses later in the talk.
+
+**Follow-up (13 Dec, Lincoln).** "Why machine learning" moved from step 1 to the start of step 7, right after the baseline results, and was redrawn as four horizontal rows instead of big numbers: moving together is not enough (distance pairs lost on train and validation), our pairs are better but not good (+3.4% train, -1.0% validation), most signals fail (23% converge, 33% hit the stop), and the question for ML. It now uses only numbers the audience has already seen, so the case for ML follows from the baseline.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: full formatting check of the deck
+
+**Challenge.** Lincoln asked for a slide-by-slide check before the deck goes to judges. Most charts were drawn about twice as large as the space they fill on the slide, then shrunk to fit. Their text ended up at 4 to 6 point, and several value labels collided with bars, titles or legends. Five charts were copies of earlier phases' figures, each in its own style.
+
+**What we did.**
+- Every matplotlib chart is now drawn at the exact size it fills on its slide, in Carlito (a Calibri match), so its text reads at the same size as the native PowerPoint charts.
+- We added headroom above bar labels and moved legends off the data. Annotations got white backing, and the dense OPTICS zoom now places its ticker labels so they don't overlap.
+- We redrew the five copied figures in the same style from their saved outputs: the two rule grids, the variant Sharpe scatter, the EWH / MCHI pair and the SHAP distribution. The SHAP values are recomputed read-only from the frozen model on Phase V's own sample, and the script checks they match the saved importance.
+- "Before any ML" no longer shows the ML filter's validation line, which belongs to step 7 and contradicted the slide's message.
+- "How trades end", "Is it skill or luck?" and "What the model used" were re-laid out side by side so each chart gets real space.
+- The build now strips empty folder entries from the .pptx, which some cloud viewers reject. A new `scripts/presenter_running_order.py` builds the presenter script's timing table from the slide notes.
+
+No number, result or model changed.
+
+**Why.** Judges read charts before they hear the talk. Labels they can't read, or that sit on top of each other, cost credibility that the analysis has earned.
