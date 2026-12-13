@@ -57,13 +57,11 @@ Total: about 21 minutes in full (Lincoln 11:40, Syahid 4:55, Qingya 4:25), which
 ## Live demo walkthrough (Syahid, 2 minutes, pairs-trading-proj.vercel.app)
 
 1. **Overview (0:00-0:15).** Point at the headline result and the seven-step method strip. Say: "The results pages read our frozen files, so every number matches the slides."
-2. **Universe (0:15-0:35).** Show the PCA map and the OPTICS groups. Say: "Each dot is an ETF placed by its five-number fingerprint. ETFs in the same group are the only ones we pair."
-3. **Pair explorer (0:35-1:05).** Pick a traded pair, for example EEM / IEMG in validation window W19. Say: "Top: both prices. Bottom: the z-score with entry at 2, exit at 0.5 and stop at 3.5. Each marker is a real backtest trade."
-4. **Backtest (1:05-1:25).** Switch the final test from normal to 2x costs. Say: "Same engine for everyone. At 2x costs, cointegration's +1.55% becomes -14%."
-5. **Pair lab (1:25-2:00).** Pick any two ETFs and a year. Say: "This one is live: the engine runs our exact screen and backtest on the spot. It's a documented API with error handling, and its /health and /metrics pages report uptime, errors and latency."
+2. **Universe (0:15-0:35).** The window slider starts at W19; drag it fully left for W01. Say: "Each dot is an ETF placed by its five-number fingerprint, coloured by its OPTICS group. Grey dots fit no group and are never paired."
+3. **Pair explorer (0:35-1:05).** It opens on validation window W19, EEM / IEMG. Say: "Top: both prices. Bottom: the z-score with entry at 2, exit at 0.5 and stop at 3.5. Each marker is a real backtest trade. This pair passed every test, then broke apart and hit the stop in April 2021."
+4. **Backtest (1:05-1:25).** Choose the final test and switch from 1x to 2x costs. Say: "Same engine for everyone. At 2x costs, cointegration's +1.55% becomes -14.37%."
+5. **Pair lab (1:25-2:00).** Keep the default EEM / FXI. Say: "This one is live: the engine runs our exact screen and backtest on the spot. Here a trade where the gap closed still lost $3.75, because with a beta of 0.37 equal-dollar legs leave market exposure: our main limitation, live. The engine is a documented API with error handling, and its /health and /metrics pages report uptime, errors and latency."
 6. **Only if ahead of time (+20 s).** Open pairslab-engine.onrender.com/docs and show the endpoint list.
-
-Rehearse this on the live site before the day: the steps above follow the site's menu, but check that the window and pair choices are where we expect.
 
 ## Backup plan if the site fails
 
