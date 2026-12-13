@@ -183,13 +183,13 @@ s.addNotes("LINCOLN (0:15). One question drives the whole project: once you pay 
 let r = step(0, "Our approach in 11 steps", { who: "Lincoln",
   notes: "LINCOLN (0:20, skip if running long). This is the route for the next 18 minutes. Each step is something we did, how we did it and why, and what it showed. Steps 3 and 4 are Syahid's, 7 and 8 are Qingya's, and the demo is Syahid's. The short answer, which we'll earn step by step: our pairs have a small real edge before costs, costs eat it, and the ML filter did not add skill." });
 table(r.s, [["Step", "What we did", "Question it answers"],
-  ["1", "Problem and goal", "What trade, why these pairs, and where does ML fit?"],
+  ["1", "Problem and goal", "What trade, and why should these pairs move together?"],
   ["2", "Data and safeguards", "Can we trust the numbers?"],
   ["3", "Grouping similar ETFs (PCA + OPTICS)", "Which ETFs belong together?"],
   ["4", "Pair selection (cointegration screen)", "Which pairs are worth trading?"],
   ["5", "Trading rules and backtester", "How exactly do we trade, and at what cost?"],
   ["6", "Baseline backtest", "How good is it before any ML?"],
-  ["7", "ML trade filter (XGBoost)", "Can ML skip the bad trades?"],
+  ["7", "ML trade filter (XGBoost)", "Why ML, and can it skip the bad trades?"],
   ["8", "Final test", "Does it hold on sealed 2024-26 data?"],
   ["9", "Diagnose and optimise", "Where does the money go, and what fixes it?"],
   ["10", "Live demo", "What does the system look like?"],
@@ -227,7 +227,7 @@ r = step(1, "The trade we automate", { who: "Lincoln",
     "GLD / SLV": ["Precious metals", "Silver also tracks industrial demand"], "EEM / IEMG": ["Same index, two issuers", "Nothing: the gap is too small to trade"] };
   r = step(1, "Why these pairs move together", { who: "Lincoln",
     kf: "Each pair shares one economic driver, so they move together until that driver splits",
-    notes: "LINCOLN (0:35). Before any statistics, there has to be an economic reason for two ETFs to move together. These six pairs were all picked by our screen in at least one window. XLE and XOP both follow the oil price. IJR and MDY are US small and mid caps. EWH and MCHI both hold Hong Kong and Chinese companies. On the right, the correlation over six-month windows. It stays high most of the time, but it breaks when the shared driver splits: EWH and MCHI fell to 0.48 in September 2021, during China's tech crackdown. That's exactly when a pairs trade gets stopped out. And EEM and IEMG are almost the same fund, correlation 1.00, which brings us to the next slide. This uses the full price history and is descriptive only: the strategy never sees it." });
+    notes: "LINCOLN (0:35). Before any statistics, there has to be an economic reason for two ETFs to move together. These six pairs were all picked by our screen in at least one window. XLE and XOP both follow the oil price. IJR and MDY are US small and mid caps. EWH and MCHI both hold Hong Kong and Chinese companies. On the right, the correlation over six-month windows. It stays high most of the time, but it breaks when the shared driver splits: EWH and MCHI fell to 0.48 in September 2021, during China's tech crackdown. That's exactly when a pairs trade gets stopped out. And EEM and IEMG are almost the same fund, correlation 1.00: moving together is not the same as having a gap worth trading, which we come back to before the ML step. This uses the full price history and is descriptive only: the strategy never sees it." });
   const [a, b] = split(r.box, 0.58, 0.35);
   const ia = panel(r.s, a, "Six pairs our screen picked");
   table(r.s, [["Pair", "Shared driver", "What can split it", "Corr.", "Lowest"],
@@ -240,28 +240,6 @@ r = step(1, "The trade we automate", { who: "Lincoln",
     ...ib, chartColors: names.map(k => colour[k]), lineSize: 1.5, lineDataSymbol: "none", valAxisMinVal: 0.4, valAxisMaxVal: 1.0, valAxisMajorUnit: 0.1,
     valAxisLabelFormatCode: "0.0", catAxisMajorTickMark: "none", catAxisMinorTickMark: "none", catAxisLabelPos: "low", showLegend: true, legendPos: "b", ...chartText,
     catAxisLabelFontSize: 11, legendFontSize: 11, objectName: "rolling correlation chart" });
-}
-
-{
-  const XT = ["converge", "stop", "timeout", "window_end"].reduce((n, k) => n + X[k][0], 0);
-  r = step(1, "Why machine learning", { who: "Lincoln",
-    kf: "Correlation finds look-alikes; the hard part is knowing which signals will actually converge",
-    notes: `LINCOLN (0:40). Why bring in machine learning at all? First, high correlation is not enough. The textbook distance method picks the pairs that move most closely, and they are near-twins like EEM and IEMG: the gap never opens wide enough to pay for the trade, so they lose about 2.66 dollars a trade after costs. Second, cointegration finds pairs with a real gap, and ours do earn about 2 to 5 dollars a trade before costs. But third, only about 1 in 4 of those signals converge; the rest hit the stop or time out. So the question for ML is narrow and testable: at the moment a signal fires, can a model tell which ones will converge? That is step 7.` });
-  const cols = [
-    ["High correlation is not enough", usd(D.distance_train[2]), "a trade after costs for the textbook distance pairs (2012-20): near-twins never open a gap worth trading"],
-    ["Cointegration finds a real gap", `$${D.ml_train[0].toFixed(0)}-${D.ml_val[0].toFixed(0)}`, "a trade before costs for our pairs (train and validation), against about $2.50 of costs"],
-    ["But most signals fail", `${Math.round(100 * X.converge[0] / XT)}%`, `of signals converge before the stop or timeout (${X.converge[0].toLocaleString("en-US")} of ${XT.toLocaleString("en-US")}, 2012-23)`],
-  ];
-  const gap = 0.35, cw = (r.box.w - 2 * gap) / 3;
-  cols.forEach(([t, big, cap], i) => {
-    const b = panel(r.s, { x: r.box.x + i * (cw + gap), y: r.box.y, w: cw, h: r.box.h - 0.95 }, t);
-    r.s.addText(big, { x: b.x, y: b.y + 0.2, w: b.w, h: 1.2, fontSize: 54, bold: true, fontFace: "Cambria", color: i === 2 ? HEX.accent : HEX.ink, align: "center", valign: "middle", isTextBox: true, margin: 0, objectName: "big number" });
-    r.s.addText(cap, { x: b.x + 0.2, y: b.y + 1.5, w: b.w - 0.4, h: 1.1, fontSize: 14, color: HEX.muted, align: "center", valign: "top", isTextBox: true, margin: 0, objectName: "big number caption" });
-  });
-  r.s.addText([{ text: "The ML question:  ", options: { bold: true, color: HEX.accent } },
-    { text: "when a signal fires, will this trade converge before the stop or timeout? Step 7 tests whether a model can tell.", options: { color: HEX.ink } }],
-    { x: r.box.x, y: r.box.y + r.box.h - 0.7, w: r.box.w, h: 0.7, fontSize: 16, align: "center", valign: "middle", isTextBox: true, margin: 4,
-      line: { color: HEX.accent, width: 1, dashType: "dash" }, objectName: "ml question" });
 }
 
 // ================================================================== 2. data and safeguards
@@ -408,6 +386,28 @@ img(r.s, "03_cost_stress_train_val", r.box);
 
 // ================================================================== 7. ML filter
 pres.addSection({ title: "7. ML trade filter" });
+{
+  const XT = ["converge", "stop", "timeout", "window_end"].reduce((n, k) => n + X[k][0], 0);
+  const pc = k => Math.round(100 * X[k][0] / XT);
+  r = step(7, "Why machine learning", { who: "Qingya",
+    kf: "Most signals fail, so the question for ML is which ones to take",
+    notes: `QINGYA (0:35). Before building any model, we asked what the baseline told us. First, moving together is not enough: the textbook distance pairs move most closely, and they lost money in both periods. Second, our pairs do better, positive on training years, but still slightly negative on validation. Third, the reason: only ${pc("converge")}% of signals converge, and ${pc("stop")}% hit the stop. So the ML question is narrow and testable: when a signal fires, will it converge before the stop or the timeout? If a model can tell, we skip the losers and keep the winners.` });
+  const rows = [
+    ["Moving together is not enough", "The textbook distance pairs move most closely, yet lost 19.6% on training years and 3.9% on validation: near-twins never open a gap worth the fees."],
+    ["Our pairs are better, not good", "Cointegrated pairs inside clusters made +3.4% on training years but -1.0% on validation, before any filter."],
+    ["Most signals fail", `Only ${pc("converge")}% of signals converge (${X.converge[0]} of ${XT.toLocaleString("en-US")}, 2012-23); ${pc("stop")}% hit the stop and wipe out the gains.`],
+    ["The question for ML", "When a signal fires, will it converge before the stop or timeout? If a model can tell, we take only those trades."],
+  ];
+  const gap = 0.15, rh = (r.box.h - 0.2 - gap * (rows.length - 1)) / rows.length, lw = 3.6;
+  rows.forEach(([t, d], i) => {
+    const y = r.box.y + i * (rh + gap), last = i === rows.length - 1;
+    r.s.addShape(pres.shapes.RECTANGLE, { x: r.box.x, y, w: lw, h: rh, fill: { color: last ? HEX.accent : HEX.wash }, line: { color: last ? HEX.accent : HEX.wash }, objectName: "reason label box" });
+    r.s.addText(t, { x: r.box.x + 0.25, y, w: lw - 0.5, h: rh, fontSize: 16, bold: true, color: last ? "FFFFFF" : HEX.accent, valign: "middle", isTextBox: true, margin: 0, objectName: "reason label" });
+    r.s.addShape(pres.shapes.RECTANGLE, { x: r.box.x + lw, y, w: r.box.w - lw, h: rh, fill: { color: "FFFFFF" }, line: { color: last ? HEX.accent : HEX.rule, width: last ? 1.25 : 0.75 }, objectName: "reason body box" });
+    r.s.addText(d, { x: r.box.x + lw + 0.3, y, w: r.box.w - lw - 0.6, h: rh, fontSize: 15, color: HEX.ink, bold: last, valign: "middle", isTextBox: true, margin: 0, objectName: "reason text" });
+  });
+}
+
 r = step(7, "Models we tried", { who: "Qingya",
   kf: "Only the XGBoost models made money on validation; every logistic regression lost",
   how: "Label each signal 'converges or not', 10 features known at the signal close, train on 2012-20",

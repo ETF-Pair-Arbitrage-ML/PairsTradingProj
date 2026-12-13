@@ -519,3 +519,5 @@ whose system asks for reduced motion.
 The correlation numbers come from the frozen price file and are descriptive only: the strategy never uses them. The demo and closing slides now point to the new website and its engine API (docs, error handling, /health and /metrics). The "no API or monitoring" limitation was replaced, and the Streamlit app stays as a backup. The deck is 41 slides: 21 minutes in full, about 18:40 with the seven "skip if long" slides.
 
 **Why.** Judges follow the method more easily when the economics comes first. Showing correlation breaking in 2021 also explains the stop-losses later in the talk.
+
+**Follow-up (13 Dec, Lincoln).** "Why machine learning" moved from step 1 to the start of step 7, right after the baseline results, and was redrawn as four horizontal rows instead of big numbers: moving together is not enough (distance pairs lost on train and validation), our pairs are better but not good (+3.4% train, -1.0% validation), most signals fail (23% converge, 33% hit the stop), and the question for ML. It now uses only numbers the audience has already seen, so the case for ML follows from the baseline.

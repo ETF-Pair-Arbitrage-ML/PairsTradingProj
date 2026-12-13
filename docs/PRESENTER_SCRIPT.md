@@ -2,7 +2,7 @@
 
 13 Dec 2026 · Lincoln You (Tech Lead), with Lincoln's Claude
 
-The talk runs about 18:40 with the skip list (21 minutes in full) plus 5 minutes of Q&A. Lincoln opens with the problem, then covers data, the backtester, the research and the close (about 11.5 minutes in full). Syahid covers grouping, pair selection and the live demo (about 5 minutes). Qingya covers the ML filter and the final test (about 4.5 minutes). Every slide's full speaking notes are in the deck's speaker notes; this page is the running order, the demo walkthrough and the backup plan.
+The talk runs about 18:35 with the skip list (21 minutes in full) plus 5 minutes of Q&A. Lincoln opens with the problem, then covers data, the backtester, the research and the close (about 11 minutes in full). Syahid covers grouping, pair selection and the live demo (about 5 minutes). Qingya covers why we use ML, the ML filter and the final test (about 5 minutes). Every slide's full speaking notes are in the deck's speaker notes; this page is the running order, the demo walkthrough and the backup plan.
 
 ## Running order
 
@@ -15,22 +15,22 @@ The deck walks through the method in 11 steps: what we did, how, and why, then t
 | 3 |  | Our approach in 11 steps | Lincoln | 0:20 (skip if long) |  |
 | 4 | 1 | The trade we automate | Lincoln | 0:50 |  |
 | 5 | 1 | Why these pairs move together | Lincoln | 0:35 |  |
-| 6 | 1 | Why machine learning | Lincoln | 0:40 |  |
-| 7 | 2 | ETF universe | Lincoln | 0:20 |  |
-| 8 | 2 | Rolling windows | Lincoln | 0:25 |  |
-| 9 | 2 | Safeguards against fooling ourselves | Lincoln | 0:35 | "Syahid will show how we grouped the 100 ETFs and picked pairs." |
-| 10 | 3 | Returns, not prices | Syahid | 0:20 (skip if long) |  |
-| 11 | 3 | PCA fingerprints | Syahid | 0:20 |  |
-| 12 | 3 | OPTICS clusters | Syahid | 0:30 |  |
-| 13 | 3 | Choosing the clustering method | Syahid | 0:20 (skip if long) |  |
-| 14 | 4 | Why cluster first | Syahid | 0:35 |  |
-| 15 | 4 | The four-rule screen | Syahid | 0:30 |  |
-| 16 | 4 | Rejecting opposite-moving pairs | Syahid | 0:20 (skip if long) | "Lincoln, over to the backtester." |
-| 17 | 5 | Trading rules and costs | Lincoln | 0:35 |  |
-| 18 | 5 | Two real trades | Lincoln | 0:40 |  |
-| 19 | 6 | Before any ML | Lincoln | 0:35 |  |
-| 20 | 6 | How trades end | Lincoln | 0:20 |  |
-| 21 | 6 | Sensitivity to costs | Lincoln | 0:15 (skip if long) | "So Qingya built a filter to skip the bad signals." |
+| 6 | 2 | ETF universe | Lincoln | 0:20 |  |
+| 7 | 2 | Rolling windows | Lincoln | 0:25 |  |
+| 8 | 2 | Safeguards against fooling ourselves | Lincoln | 0:35 | "Syahid will show how we grouped the 100 ETFs and picked pairs." |
+| 9 | 3 | Returns, not prices | Syahid | 0:20 (skip if long) |  |
+| 10 | 3 | PCA fingerprints | Syahid | 0:20 |  |
+| 11 | 3 | OPTICS clusters | Syahid | 0:30 |  |
+| 12 | 3 | Choosing the clustering method | Syahid | 0:20 (skip if long) |  |
+| 13 | 4 | Why cluster first | Syahid | 0:35 |  |
+| 14 | 4 | The four-rule screen | Syahid | 0:30 |  |
+| 15 | 4 | Rejecting opposite-moving pairs | Syahid | 0:20 (skip if long) | "Lincoln, over to the backtester." |
+| 16 | 5 | Trading rules and costs | Lincoln | 0:35 |  |
+| 17 | 5 | Two real trades | Lincoln | 0:40 |  |
+| 18 | 6 | Before any ML | Lincoln | 0:35 |  |
+| 19 | 6 | How trades end | Lincoln | 0:20 |  |
+| 20 | 6 | Sensitivity to costs | Lincoln | 0:15 (skip if long) | "So Qingya built a filter to skip the bad signals." |
+| 21 | 7 | Why machine learning | Qingya | 0:35 |  |
 | 22 | 7 | Models we tried | Qingya | 0:40 |  |
 | 23 | 7 | Picking the threshold | Qingya | 0:30 |  |
 | 24 | 7 | With and without the filter | Qingya | 0:35 |  |
@@ -52,7 +52,7 @@ The deck walks through the method in 11 steps: what we did, how, and why, then t
 | 40 | 11 | Business use and next steps | Lincoln | 0:30 |  |
 | 41 |  | Close and questions | Lincoln | 0:15 |  |
 
-Total: about 21 minutes in full (Lincoln 11:40, Syahid 4:55, Qingya 4:25), which is over the 20-minute limit. Plan to present the skip version: drop the seven slides marked "skip if long" (3, 10, 13, 16, 21, 28, 32), which saves about 2:20 and brings the talk to about 18:40. Use the spare time for questions, or put a skipped slide back if a rehearsal runs short. If very short on time, also shorten the demo to the pair explorer and the Pair lab.
+Total: about 21 minutes in full (Lincoln 11:00, Syahid 4:55, Qingya 5:00), which is over the 20-minute limit. Plan to present the skip version: drop the seven slides marked "skip if long" (3, 9, 12, 15, 20, 28, 32), which saves about 2:20 and brings the talk to about 18:35. Use the spare time for questions, or put a skipped slide back if a rehearsal runs short. If very short on time, also shorten the demo to the pair explorer and the Pair lab.
 
 ## Live demo walkthrough (Syahid, 2 minutes, pairs-trading-proj.vercel.app)
 
@@ -67,16 +67,16 @@ Total: about 21 minutes in full (Lincoln 11:40, Syahid 4:55, Qingya 4:25), which
 
 - **Before the talk:** open the site and the engine's /docs page 10 minutes early. The free engine server sleeps when idle and takes up to a minute to wake. Keep the backup video in a third tab.
 - **If the site has not loaded within 30 seconds:** switch to the backup video (`demo_backup.mp4`; see `docs/DEPLOY_AND_DEMO.md`) and narrate over it. The older Streamlit app (pairstradingproject-nus-ml.streamlit.app) is a second fallback with the same results pages.
-- **If the video also fails:** stay on slide 36 and talk through slides 4 and 18 (the pair, and the two real trades), which show the same things as the pair explorer. Then go straight to slide 37.
+- **If the video also fails:** stay on slide 36 and talk through slides 4 and 17 (the pair, and the two real trades), which show the same things as the pair explorer. Then go straight to slide 37.
 - **If only the engine is down:** the results pages still work, because they read saved files. Skip the Pair lab and say the live engine is waking up.
 
 ## Q&A: who answers what
 
 | Topic | Answers | Slides to flip back to |
 | --- | --- | --- |
-| Problem, data, windows, rules, costs, leakage, overall result | Lincoln | 4 to 9, 17 to 21, 37 to 40 |
-| Pair selection, PCA, OPTICS, cointegration, the website and API | Syahid | 10 to 16, 36 |
-| ML filter, threshold, SHAP, random filters, final test | Qingya | 22 to 29 |
+| Problem, data, windows, rules, costs, leakage, overall result | Lincoln | 4 to 8, 16 to 20, 37 to 40 |
+| Pair selection, PCA, OPTICS, cointegration, the website and API | Syahid | 9 to 15, 36 |
+| Why ML, ML filter, threshold, SHAP, random filters, final test | Qingya | 21 to 29 |
 | Research, cost-aware entry, beta-weighting, overfitting | Lincoln | 30 to 35 |
 
 The 21 likely questions with prepared answers are in the Learning Guide, under "Likely judge questions, with answers".
