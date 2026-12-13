@@ -506,3 +506,16 @@ the numbers and wording stay exactly as before.
 **Rejected:** heavy effects (particles, parallax, auto-playing charts) that distract from the results or slow a free
 server; a custom front-end framework (not supported on Streamlit Community Cloud). Motion turns off for visitors
 whose system asks for reduced motion.
+
+## 13 Dec 2026 · Phase VIII · Lincoln's Claude: open with the problem, the economics and why ML
+
+**Challenge.** The deck went straight from the question to the data. A judge never saw why two ETFs should move together in the first place, or why correlation alone doesn't answer the question, so the ML step had no clear reason to exist.
+
+**What we did.** Lincoln asked for the opening to follow our thinking in order. Slide 1 is now the project title, team and date, and slide 2 is the problem statement on its own. Step 1 has three slides:
+- The trade we automate, with the system phases beside it in one slide (the old trade and pipeline slides merged).
+- Why these pairs move together: six pairs our screen picked, the economic driver each pair shares and what can split it, and a native chart of each pair's six-month rolling correlation from 2014 to 2026. EWH / MCHI fell to 0.48 in September 2021, during China's tech crackdown.
+- Why machine learning: near-twin distance pairs lose $2.66 a trade after costs, our pairs earn $2-5 before costs, and only 23% of signals converge. So the ML question is which signals will converge.
+
+The correlation numbers come from the frozen price file and are descriptive only: the strategy never uses them. The demo and closing slides now point to the new website and its engine API (docs, error handling, /health and /metrics). The "no API or monitoring" limitation was replaced, and the Streamlit app stays as a backup. The deck is 41 slides: 21 minutes in full, about 18:40 with the seven "skip if long" slides.
+
+**Why.** Judges follow the method more easily when the economics comes first. Showing correlation breaking in 2021 also explains the stop-losses later in the talk.

@@ -866,6 +866,34 @@ def model_numbers() -> dict:
     return {r.model: [round(r.sharpe, 2), round(r.total_return * 100, 2), int(r.trade_count), r.threshold] for r in s.itertuples()}
 
 
+EXAMPLE_PAIRS = [("XLE", "XOP"), ("IJR", "MDY"), ("EWH", "MCHI"), ("TLT", "IEF"), ("GLD", "SLV"), ("EEM", "IEMG")]
+
+
+def pair_correlations() -> dict:
+    """6-month rolling correlation of daily returns for six example pairs, sampled at month end,
+    plus how many of the 30 windows our PCA+OPTICS screen picked each pair. Reads frozen prices only."""
+    r = load_close().pct_change()
+    sel = pd.read_csv(RES / "pairs" / "selected_pairs.csv")
+    sel = sel[sel.method == "ml"]
+    picked = sel.apply(lambda x: tuple(sorted([x.etf1, x.etf2])), axis=1).value_counts()
+    out = {"pairs": {}, "labels": None}
+    frames = {}
+    for a, b in EXAMPLE_PAIRS:
+        rc = r[a].rolling(126, min_periods=100).corr(r[b]).dropna()
+        m = rc.resample("ME").last()
+        frames[f"{a} / {b}"] = m
+        out["pairs"][f"{a} / {b}"] = {
+            "corr": round(float(r[[a, b]].corr().iloc[0, 1]), 2),
+            "low": round(float(rc.min()), 2),
+            "low_when": rc.idxmin().strftime("%b %Y"),
+            "picked": int(picked.get(tuple(sorted([a, b])), 0)),
+        }
+    df = pd.DataFrame(frames).loc["2014-01-01":]
+    out["labels"] = [d.strftime("%Y") for d in df.index]
+    out["series"] = {k: [None if pd.isna(v) else round(float(v), 3) for v in df[k]] for k in df.columns}
+    return out
+
+
 def deck_data() -> None:
     """Numbers for the native PowerPoint charts in docs/slides/build_deck.js, read from saved results."""
     s = pd.read_csv(RES / "phase5" / "strategy_summary.csv").pivot(index="strategy", columns="cost_mult", values="total_return")
@@ -885,6 +913,7 @@ def deck_data() -> None:
         "variants": variant_numbers(),
         "models": model_numbers(),
         "filter_effect": filter_effect(),
+        "pair_corr": pair_correlations(),
         "img": {p.stem: list(Image.open(p).size) for p in sorted(OUT.glob("*.png"))},
     }
     dst = REPO_ROOT / "docs" / "slides" / "deck_data.json"

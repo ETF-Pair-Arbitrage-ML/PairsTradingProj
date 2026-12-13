@@ -166,18 +166,24 @@ const PCT2 = "+0.00\"%\";-0.00\"%\";0.00\"%\"", PCT1 = "+0.0\"%\";-0.0\"%\";0.0\
 pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "COVER", sectionTitle: "Opening" });
 SLIDE_NO++;
-s.addText("Can machine learning tell which ETF pairs trades are worth taking?", { placeholder: "title" });
+s.addText("ML-Assisted Statistical Pairs Arbitrage", { placeholder: "title" });
 s.addText([
-  { text: "ML-Assisted Statistical ETF Pairs Arbitrage", options: { breakLine: true, bold: true, color: HEX.accent } },
-  { text: "Lincoln You (Tech Lead) · He Qingya · Muhammad Syahid", options: { breakLine: true } },
-  { text: "NUS Fintech Society ML/AI Capstone · December 2026", options: { color: HEX.muted } },
+  { text: "Lincoln You (Tech Lead) · He Qingya · Muhammad Syahid", options: { breakLine: true, bold: true, color: HEX.accent } },
+  { text: "NUS Fintech Society ML/AI Capstone", options: { breakLine: true } },
+  { text: "December 2026", options: { color: HEX.muted } },
 ], { placeholder: "body" });
-s.addNotes("LINCOLN (0:20). Good afternoon. We built a statistical-arbitrage system on 100 US ETFs to answer one question: once you pay realistic costs, can machine learning tell you which pairs trades are worth taking? We'll walk you through it in the order we built it, step by step, and show the evidence at each step.");
+s.addNotes("LINCOLN (0:15). Good afternoon. We're Lincoln, Qingya and Syahid, and this is our capstone: a statistical-arbitrage system on 100 US ETFs, with machine learning on top.");
+
+s = pres.addSlide({ masterName: "COVER", sectionTitle: "Opening" });
+SLIDE_NO++;
+s.addText("PROBLEM STATEMENT", { x: M, y: 2.0, w: 6, h: 0.4, fontSize: 14, bold: true, color: HEX.accent, charSpacing: 3, isTextBox: true, margin: 0, objectName: "problem label" });
+s.addText("Can machine learning tell which ETF pairs trades are worth taking?", { x: M, y: 2.5, w: 11.2, h: 2.4, fontSize: 44, bold: true, fontFace: "Cambria", color: HEX.ink, valign: "top", isTextBox: true, margin: 0, objectName: "problem statement" });
+s.addNotes("LINCOLN (0:15). One question drives the whole project: once you pay realistic costs, can machine learning tell you which pairs trades are worth taking? We'll walk you through it in the order we built it, and show the evidence at each step.");
 
 let r = step(0, "Our approach in 11 steps", { who: "Lincoln",
-  notes: "LINCOLN (0:30). This is the route for the next 18 minutes. Each step is something we did, how we did it and why, and what it showed. Steps 3 and 4 are Syahid's, 7 and 8 are Qingya's, and the demo is Syahid's. The short answer, which we'll earn step by step: our pairs have a small real edge before costs, costs eat it, and the ML filter did not add skill." });
+  notes: "LINCOLN (0:20, skip if running long). This is the route for the next 18 minutes. Each step is something we did, how we did it and why, and what it showed. Steps 3 and 4 are Syahid's, 7 and 8 are Qingya's, and the demo is Syahid's. The short answer, which we'll earn step by step: our pairs have a small real edge before costs, costs eat it, and the ML filter did not add skill." });
 table(r.s, [["Step", "What we did", "Question it answers"],
-  ["1", "Problem and goal", "What trade are we automating?"],
+  ["1", "Problem and goal", "What trade, why these pairs, and where does ML fit?"],
   ["2", "Data and safeguards", "Can we trust the numbers?"],
   ["3", "Grouping similar ETFs (PCA + OPTICS)", "Which ETFs belong together?"],
   ["4", "Pair selection (cointegration screen)", "Which pairs are worth trading?"],
@@ -193,15 +199,70 @@ table(r.s, [["Step", "What we did", "Question it answers"],
 // ================================================================== 1. problem and goal
 pres.addSection({ title: "1. Problem and goal" });
 r = step(1, "The trade we automate", { who: "Lincoln",
-  kf: "When two ETFs that move together drift apart, we bet that the gap closes",
   how: "Fit the normal gap on 12 months, then buy the cheap leg and short the rich one when it stretches",
   why: "Long one, short the other cancels most market moves, so profit comes from the gap closing",
-  notes: "LINCOLN (0:40). XLE and XOP are two oil ETFs. In the formation year, shaded grey, we fit the line between their log prices and measure the usual size of the gap. Then we only watch the z-score of that gap. Past plus or minus 2 we enter: buy the cheap one, short the expensive one, 1,000 dollars each. When the gap closes we exit. Our question is whether ML can tell which of these signals are worth taking after costs." });
-img(r.s, "02_example_pair_XLE_XOP", r.box);
+  notes: "LINCOLN (0:50). On the left, XLE and XOP, two oil ETFs. In the formation year, shaded grey, we fit the line between their log prices and measure the usual size of the gap. Then we only watch the z-score of that gap. Past plus or minus 2 we enter: buy the cheap one, short the expensive one, 1,000 dollars each. When the gap closes we exit. On the right is the whole system, which is also the order of this talk. Each phase reads the saved output of the one before, so every number traces back to one frozen dataset, and the final test ran exactly once." });
+{
+  const [a, b] = split(r.box, 0.6, 0.35);
+  imgPanel(r.s, a, "The trade: XLE / XOP, two oil ETFs", "02_example_pair_XLE_XOP");
+  const ib = panel(r.s, b, "The system, phase by phase");
+  const rows = [["I", "Data", "100 US ETFs, 2011-26, frozen once"], ["II", "Pairs", "PCA + OPTICS groups, 4-rule screen"],
+    ["III", "Backtester", "z-score rules, $1,000 legs, real costs"], ["IV", "ML filter", "XGBoost: will this signal converge?"],
+    ["V", "Final test", "Frozen, run once on 2024-26"], ["VI", "Research", "Diagnose the loss on train and validation"]];
+  const rh = (ib.h - 0.1 * (rows.length - 1)) / rows.length;
+  rows.forEach(([n, t, d], i) => {
+    const y = ib.y + i * (rh + 0.1);
+    const fill = n === "V" ? HEX.accent : HEX.wash, ink = n === "V" ? "FFFFFF" : HEX.accent;
+    r.s.addShape(pres.shapes.RECTANGLE, { x: ib.x, y, w: 0.6, h: rh, fill: { color: fill }, line: { color: fill }, objectName: `phase ${n} box` });
+    r.s.addText(n, { x: ib.x, y, w: 0.6, h: rh, fontSize: 14, bold: true, color: ink, align: "center", valign: "middle", isTextBox: true, margin: 0 });
+    r.s.addText([{ text: t, options: { bold: true, color: HEX.ink, breakLine: true } }, { text: d, options: { color: HEX.muted, fontSize: 12 } }],
+      { x: ib.x + 0.75, y, w: ib.w - 0.75, h: rh, fontSize: 14, valign: "middle", isTextBox: true, margin: 0, objectName: `phase ${n} text` });
+  });
+}
 
-r = step(1, "How the system fits together", { who: "Lincoln",
-  notes: "LINCOLN (0:20). This is the whole pipeline, and the order of the talk. Each phase reads the saved output of the one before, so every number traces back to one frozen dataset. The final test ran exactly once. Anything after it is labelled research on train and validation years only." });
-img(r.s, "00_pipeline", { x: M, y: 1.6, w: W - 2 * M, h: 4.9 });
+{
+  const PC = DATA.pair_corr, names = Object.keys(PC.pairs);
+  const DRIVER = { "XLE / XOP": ["Oil price", "XOP is pure drillers, so it swings harder"], "IJR / MDY": ["US small and mid caps", "Rotation between company sizes"],
+    "EWH / MCHI": ["Hong Kong and China equities", "China policy shocks, e.g. 2021"], "TLT / IEF": ["US interest rates", "Long and mid yields move apart"],
+    "GLD / SLV": ["Precious metals", "Silver also tracks industrial demand"], "EEM / IEMG": ["Same index, two issuers", "Nothing: the gap is too small to trade"] };
+  r = step(1, "Why these pairs move together", { who: "Lincoln",
+    kf: "Each pair shares one economic driver, so they move together until that driver splits",
+    notes: "LINCOLN (0:35). Before any statistics, there has to be an economic reason for two ETFs to move together. These six pairs were all picked by our screen in at least one window. XLE and XOP both follow the oil price. IJR and MDY are US small and mid caps. EWH and MCHI both hold Hong Kong and Chinese companies. On the right, the correlation over six-month windows. It stays high most of the time, but it breaks when the shared driver splits: EWH and MCHI fell to 0.48 in September 2021, during China's tech crackdown. That's exactly when a pairs trade gets stopped out. And EEM and IEMG are almost the same fund, correlation 1.00, which brings us to the next slide. This uses the full price history and is descriptive only: the strategy never sees it." });
+  const [a, b] = split(r.box, 0.58, 0.35);
+  const ia = panel(r.s, a, "Six pairs our screen picked");
+  table(r.s, [["Pair", "Shared driver", "What can split it", "Corr.", "Lowest"],
+    ...names.map(k => [k, DRIVER[k][0], DRIVER[k][1], PC.pairs[k].corr.toFixed(2), `${PC.pairs[k].low.toFixed(2)} (${PC.pairs[k].low_when.slice(-4)})`])],
+    { x: ia.x, y: ia.y, w: ia.w, colW: [1.15, 1.65, 2.25, 0.6, ia.w - 5.65], size: 12, rowH: 0.5, align: ["left", "left", "left", "right", "right"], hl: [3], name: "pair driver table" });
+  const ib = panel(r.s, b, "6-month rolling correlation of daily returns");
+  const colour = { "XLE / XOP": HEX.darkGrey, "IJR / MDY": HEX.grey, "EWH / MCHI": HEX.accent, "TLT / IEF": HEX.light, "GLD / SLV": HEX.tint, "EEM / IEMG": "4D4D4D" };
+  const yl = PC.labels.map((y, i) => (i === 0 || y !== PC.labels[i - 1]) && +y % 2 === 0 ? y : "");
+  r.s.addChart(pres.charts.LINE, names.map(k => ({ name: k, labels: yl, values: PC.series[k] })), {
+    ...ib, chartColors: names.map(k => colour[k]), lineSize: 1.5, lineDataSymbol: "none", valAxisMinVal: 0.4, valAxisMaxVal: 1.0, valAxisMajorUnit: 0.1,
+    valAxisLabelFormatCode: "0.0", catAxisMajorTickMark: "none", catAxisMinorTickMark: "none", catAxisLabelPos: "low", showLegend: true, legendPos: "b", ...chartText,
+    catAxisLabelFontSize: 11, legendFontSize: 11, objectName: "rolling correlation chart" });
+}
+
+{
+  const XT = ["converge", "stop", "timeout", "window_end"].reduce((n, k) => n + X[k][0], 0);
+  r = step(1, "Why machine learning", { who: "Lincoln",
+    kf: "Correlation finds look-alikes; the hard part is knowing which signals will actually converge",
+    notes: `LINCOLN (0:40). Why bring in machine learning at all? First, high correlation is not enough. The textbook distance method picks the pairs that move most closely, and they are near-twins like EEM and IEMG: the gap never opens wide enough to pay for the trade, so they lose about 2.66 dollars a trade after costs. Second, cointegration finds pairs with a real gap, and ours do earn about 2 to 5 dollars a trade before costs. But third, only about 1 in 4 of those signals converge; the rest hit the stop or time out. So the question for ML is narrow and testable: at the moment a signal fires, can a model tell which ones will converge? That is step 7.` });
+  const cols = [
+    ["High correlation is not enough", usd(D.distance_train[2]), "a trade after costs for the textbook distance pairs (2012-20): near-twins never open a gap worth trading"],
+    ["Cointegration finds a real gap", `$${D.ml_train[0].toFixed(0)}-${D.ml_val[0].toFixed(0)}`, "a trade before costs for our pairs (train and validation), against about $2.50 of costs"],
+    ["But most signals fail", `${Math.round(100 * X.converge[0] / XT)}%`, `of signals converge before the stop or timeout (${X.converge[0].toLocaleString("en-US")} of ${XT.toLocaleString("en-US")}, 2012-23)`],
+  ];
+  const gap = 0.35, cw = (r.box.w - 2 * gap) / 3;
+  cols.forEach(([t, big, cap], i) => {
+    const b = panel(r.s, { x: r.box.x + i * (cw + gap), y: r.box.y, w: cw, h: r.box.h - 0.95 }, t);
+    r.s.addText(big, { x: b.x, y: b.y + 0.2, w: b.w, h: 1.2, fontSize: 54, bold: true, fontFace: "Cambria", color: i === 2 ? HEX.accent : HEX.ink, align: "center", valign: "middle", isTextBox: true, margin: 0, objectName: "big number" });
+    r.s.addText(cap, { x: b.x + 0.2, y: b.y + 1.5, w: b.w - 0.4, h: 1.1, fontSize: 14, color: HEX.muted, align: "center", valign: "top", isTextBox: true, margin: 0, objectName: "big number caption" });
+  });
+  r.s.addText([{ text: "The ML question:  ", options: { bold: true, color: HEX.accent } },
+    { text: "when a signal fires, will this trade converge before the stop or timeout? Step 7 tests whether a model can tell.", options: { color: HEX.ink } }],
+    { x: r.box.x, y: r.box.y + r.box.h - 0.7, w: r.box.w, h: 0.7, fontSize: 16, align: "center", valign: "middle", isTextBox: true, margin: 4,
+      line: { color: HEX.accent, width: 1, dashType: "dash" }, objectName: "ml question" });
+}
 
 // ================================================================== 2. data and safeguards
 pres.addSection({ title: "2. Data and safeguards" });
@@ -241,7 +302,7 @@ r = step(3, "Returns, not prices", { who: "Syahid",
   kf: "Prices wander, but daily returns show which ETFs really move together",
   how: "Standardise each ETF's daily returns in the formation year",
   why: "Two trending prices look related even when they are not; returns remove the trend",
-  notes: "SYAHID (0:20). To group ETFs we compare how they move day to day, not their price levels. Two prices that both trend up look related even when they aren't. Daily returns remove the trend. XLE and XOP move together with a correlation of 0.95." });
+  notes: "SYAHID (0:20, skip if running long). To group ETFs we compare how they move day to day, not their price levels. Two prices that both trend up look related even when they aren't. Daily returns remove the trend. XLE and XOP move together with a correlation of 0.95." });
 img(r.s, "01_prices_vs_returns", r.box);
 
 r = step(3, "PCA fingerprints", { who: "Syahid",
@@ -514,17 +575,17 @@ r = step(9, "Cost-aware entry across all periods", { who: "Lincoln",
 // ================================================================== 10. demo
 pres.addSection({ title: "10. Live demo" });
 r = step(10, "Live demo", { who: "Syahid",
-  notes: "SYAHID (2:00). Open the app (wake it 10 minutes early). 1) Overview: point at the headline. 2) ETF universe map: window W01, OPTICS; grey dots fit no group. 3) Pair explorer: validation window W19, EEM / IEMG. Show the entry, exit and stop lines and the trade markers. It passed every test, then broke apart in spring 2021 and hit the stop. 4) Backtest vs baselines: final test, normal costs then 2x; cointegration's +1.55% becomes -14%. 5) If there's time, the Pair lab with the default EEM / FXI 2022: a trade where the gap closed still lost money, because with a beta of 0.37 equal-dollar legs leave market exposure. If the app hasn't loaded in 30 seconds, switch to the backup video tab and keep talking. Full script: docs/PRESENTER_SCRIPT.md." });
-r.s.addText("pairstradingproject-nus-ml.streamlit.app", { x: M, y: 1.5, w: W - 2 * M, h: 0.6, fontSize: 26, bold: true, color: HEX.accent, isTextBox: true, margin: 0, objectName: "app link" });
+  notes: "SYAHID (2:00). Open pairs-trading-proj.vercel.app ten minutes early, and open the engine's /docs page in a second tab so the free server is awake. 1) Overview: the headline result and the seven-step method. 2) Universe: the PCA map and OPTICS groups. 3) Pair explorer: a traded pair such as EEM / IEMG in validation window W19, with the entry, exit and stop lines and the real trades. 4) Backtest: every strategy at 1x, 2x and 4x costs; cointegration's +1.55% becomes -14% at 2x. 5) Pair lab: pick any two ETFs and a year, and the live engine runs our exact screen and backtest on the spot. 6) If there's time, the API docs: every endpoint is documented, bad input gets a clear error, and /health and /metrics report uptime, errors and latency. If the site doesn't load in 30 seconds, switch to the backup video, or the older Streamlit app. Full script: docs/PRESENTER_SCRIPT.md." });
+r.s.addText("pairs-trading-proj.vercel.app", { x: M, y: 1.5, w: W - 2 * M, h: 0.6, fontSize: 26, bold: true, color: HEX.accent, isTextBox: true, margin: 0, objectName: "app link" });
 table(r.s, [["Page", "What it shows"],
-  ["Overview", "Headline results and how the system works"],
-  ["ETF universe map", "PCA fingerprints and OPTICS clusters for any window"],
+  ["Overview", "Headline results and the method in seven steps"],
+  ["Universe", "PCA fingerprints and OPTICS groups for any window"],
   ["Pair explorer", "Any selected pair: prices, z-score, entry, exit and stop lines, real trades"],
-  ["Backtest vs baselines", "Every strategy at 1x, 2x and 4x costs"],
-  ["Final test and model", "Random-filter test, ROC and SHAP"],
-  ["Pair lab", "Pick any two ETFs and a year: our screen, z-score chart and backtest"]],
-  { x: M, y: 2.4, w: W - 2 * M, colW: [3.0, W - 2 * M - 3.0], size: 16, rowH: 0.55, align: L(2), name: "demo table" });
-r.s.addText("Results pages read frozen files only, so every number matches this deck.", { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 13, color: HEX.muted, isTextBox: true, margin: 0 });
+  ["Backtest and Final test", "Every strategy at 1x, 2x and 4x costs; random filters, ROC and SHAP"],
+  ["Pair lab and Screener", "Live: pick any two ETFs or a whole group, and the engine screens and backtests them"],
+  ["Engine API", "Documented endpoints, clear errors on bad input, /health and /metrics monitoring"]],
+  { x: M, y: 2.35, w: W - 2 * M, colW: [3.0, W - 2 * M - 3.0], size: 16, rowH: 0.55, align: L(2), name: "demo table" });
+r.s.addText("Engine and API docs: pairslab-engine.onrender.com/docs. Results pages read frozen files, so every number matches this deck.", { x: M, y: 6.35, w: W - 2 * M, h: 0.45, fontSize: 13, color: HEX.muted, isTextBox: true, margin: 0 });
 
 // ================================================================== 11. learnings and next steps
 pres.addSection({ title: "11. Learnings and next steps" });
@@ -546,18 +607,18 @@ table(r.s, [["Obstacle", "How we handled it"],
   ["Distance baseline picked near-twins (SPY vs IVV)", "Kept it textbook as a fair yardstick and disclosed it"],
   ["Three people, different AI tools, working asynchronously", "One frozen dataset, one config file, phase checkpoints and hand-off notes"],
   ["Temptation to retune after seeing results", "Rules set first, model hashed, one final run, research labelled post-hoc"],
-  ["Heavy cloud build and slow cold starts for the app", "App reads saved files only; wake it early; backup video for the demo"]],
+  ["Free hosting puts the engine to sleep when idle", "Scheduled /health check, wake it before the demo, backup video"]],
   { x: M, y: 1.55, w: W - 2 * M, colW: [5.2, W - 2 * M - 5.2], size: 15, rowH: 0.8, align: L(2), name: "obstacles table" });
 
 r = step(11, "Limitations", { who: "Lincoln",
-  notes: "LINCOLN (0:20). The limits we want you to know about. None of them would turn the result positive, and most would make it worse. The last one is a gap against the brief: the app is deployed, but we have no separate API or monitoring layer." });
+  notes: "LINCOLN (0:20). The limits we want you to know about. None of them would turn the result positive, and most would make it worse." });
 table(r.s, [["Limitation", "Effect on the result"],
   ["Closed ETFs are missing (survivorship bias)", "Flatters every strategy"],
   ["Equal-dollar legs, not beta-weighted", "Leaves some market exposure; beta-weighting tested worse"],
   ["Validation chose both model and threshold", "Validation numbers are optimistic"],
   ["31 test trades; only 2-3 of 10 slots in use", "Wide uncertainty around every number"],
   ["Simple cost model (no bid-ask spread or hard-to-borrow fees)", "Real costs are higher"],
-  ["Streamlit app only: no separate API, monitoring or alerting", "Not yet production-grade"]],
+  ["Prices frozen at 4 Dec 2026; no live data feed", "The site shows history, not today's signals"]],
   { x: M, y: 1.55, w: W - 2 * M, colW: [6.0, W - 2 * M - 6.0], size: 15, rowH: 0.72, align: L(2), name: "limitations table" });
 
 r = step(11, "Business use and next steps", { who: "Lincoln",
@@ -568,13 +629,13 @@ r = step(11, "Business use and next steps", { who: "Lincoln",
     ["Who", "Student funds, quant research teams, finance courses"],
     ["Product", "Pair screener and honest backtester (the Pair lab), leakage checks built in"],
     ["Model", "Free screener; paid tier for more universes, live data and alerts"],
-    ["Needs first", "Live data feed, API, monitoring, a paper-trading record"]],
+    ["Needs first", "Live data feed, user accounts, a paper-trading record"]],
     { x: a.x, y: a.y, w: a.w, colW: [1.6, a.w - 1.6], size: 14, rowH: 0.85, align: L(2), name: "business table" });
   table(r.s, [["#", "Next step for the strategy"],
     ["1", "Cost-aware entry + 'profitable after costs' target (validation AUC 0.63 vs 0.52), tested on 2027+ data"],
     ["2", "A larger, less similar universe, to fill more than 2-3 of the 10 slots"],
     ["3", "Cheaper execution: trade at the close, net opposite trades"],
-    ["4", "Add an API and monitoring layer for production use"]],
+    ["4", "Live prices into the existing API, then paper trading"]],
     { x: b.x, y: b.y, w: b.w, colW: [0.5, b.w - 0.5], size: 14, rowH: 0.85, hl: [1], align: L(2), name: "next steps table" });
 }
 
@@ -582,7 +643,8 @@ s = pres.addSlide({ masterName: "COVER", sectionTitle: "11. Learnings and next s
 SLIDE_NO++;
 s.addText("We built it carefully, tested it once, and can explain why it doesn't beat cash", { placeholder: "title" });
 s.addText([
-  { text: "Live app: pairstradingproject-nus-ml.streamlit.app", options: { breakLine: true } },
+  { text: "Live app: pairs-trading-proj.vercel.app", options: { breakLine: true } },
+  { text: "Engine and API docs: pairslab-engine.onrender.com/docs", options: { breakLine: true } },
   { text: "Repo: github.com/ETF-Pair-Arbitrage-ML/PairsTradingProj", options: { breakLine: true } },
   { text: "Every chart rebuilds with python -m scripts.presentation_figures", options: { breakLine: true, color: HEX.muted } },
   { text: " ", options: { breakLine: true } },
