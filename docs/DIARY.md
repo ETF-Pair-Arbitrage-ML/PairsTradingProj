@@ -552,3 +552,19 @@ No number, result or model changed.
 No number, result or model changed. The talk is still 20:55 in full and 18:35 with the seven "skip if long" slides.
 
 **Why.** Code is the source of the deck, so edits have to live there. Leaving the split to the team means nobody has to re-edit slides if they change who presents what.
+
+## 25 Dec 2026 · Phase VIII · Lincoln's Claude: a simpler script for the submitted deck
+
+**Challenge.** The slides are already submitted, but the spoken script did not explain them directly. Some key findings were never said out loud, and the words were harder than the slides.
+
+**What we did.** Rewrote the script for all 41 slides in short, plain sentences. Every key finding is now spoken on its own slide. The words are in `docs/slides/speaker_script.json`, and `scripts/build_presenter_script.py` turns them into `docs/slides/Full_Presenter_Script.docx`. The deck was not changed.
+
+**Found while checking the slides against the data.** No result changed, and the script says the correct thing in each case.
+- Slide 17 says "three small wins". One of those three trades lost $15.91. Together they made $6.33, and the stop then lost $61.17.
+- Slide 34 says cost-aware entry "helped most", but different-group pairs scored higher, on only 47 trades.
+- Slide 5 calls EEM and IEMG "same index, two issuers". Both are iShares funds on two very similar MSCI indexes.
+- Slide 37's pass rates (9.4% and 8.2%) were counted before the fourth rule was added. With all four rules they are 9.2% and 6.6%.
+- Slides 13 and 14 average different windows (24 and 30), so their pair counts differ slightly.
+- The old script said five factors explain 77% of daily moves "in every window". 77% is the average.
+
+**Why.** The audience hears each slide once. If the speaker says what the slide says, in the same simple words, they can follow it.

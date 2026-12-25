@@ -1,0 +1,355 @@
+{
+ "slides": [
+  {
+   "slide": 1,
+   "say": [
+    "Good afternoon. We're Lincoln, Qingya and Syahid. Our project is pairs trading with ETFs, with machine learning added to help. An ETF is a fund you can buy and sell like a single share."
+   ],
+   "zoom": "Before slide 1: the person sharing has the deck open in Slide Show and shares that PowerPoint window (Share Screen, pick the window). Everyone not speaking stays muted. Check with the host that the slide is visible before you start.",
+   "seconds": 15
+  },
+  {
+   "slide": 2,
+   "say": [
+    "This is the question behind our project. Can machine learning tell which ETF pairs trades are worth taking? Every trade costs money, so a good trade has to earn more than it costs."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 3,
+   "skip": true,
+   "say": [
+    "We worked in 11 steps, and each one answers a question. Steps 1 to 5 set up the trade. Steps 6 to 8 test it. Steps 9 to 11 cover what went wrong, the live site and what we learned."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 4,
+   "say": [
+    "This is the trade. XLE and XOP are two oil funds, so their prices usually move together. In the grey year, we measure the normal gap between them. Then we watch the z-score at the bottom, which tells us how unusual the gap is. 0 is normal, and past 2 is too wide.",
+    "When it's too wide, we buy the cheap one and short the expensive one. Shorting means we make money if the price falls. Doing both cancels most market moves, so our profit comes from the gap closing. On the right is the whole system, in six phases, from data to research."
+   ],
+   "zoom": "When you say \"on the left\" or \"on the right\", point with the laser pointer (Ctrl+L in Slide Show). Your normal mouse cursor is hidden in Slide Show, so viewers cannot see it.",
+   "seconds": 45
+  },
+  {
+   "slide": 5,
+   "say": [
+    "Each pair shares one thing that drives both funds. For XLE and XOP, it's the oil price. They move together until that driver splits.",
+    "The chart shows correlation, which is how closely two funds move. 1 means exactly together. Look at EWH and MCHI, the Hong Kong and China pair. It averages 0.80, but fell to 0.48 in 2021, when China's policies hit its stocks. EEM and IEMG are almost the same fund, at 1.00, so there's hardly any gap to trade."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 6,
+   "say": [
+    "We start with 100 US ETFs that are easy to buy and sell. They come in five groups: sector, country, broad market, bond and commodity. That gives us many related pairs to test. On the right is how many had a full year of data, from 94 at the start to all 100 later. We downloaded the prices once and froze them."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 7,
+   "say": [
+    "Pairs don't stay good forever, so we pick them again every 6 months. We find pairs on 12 months of data, trade them for the next 6, then move forward and repeat. That makes 30 windows.",
+    "The model learns on the 18 training windows. We compare options on the 6 validation windows. The last 6, from 2024 to 2026, are the test, which stayed sealed until one final run."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 8,
+   "say": [
+    "It's easy to fool yourself by letting the strategy see the future. Ours only uses data it could have seen on that day. We find pairs on the past year, decide at the day's close, and trade at the next open. Seven automatic tests check this, and all seven pass.",
+    "The red row is the one thing we couldn't fix. ETFs that closed down are missing from our data, so our results look better than they should."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 9,
+   "skip": true,
+   "say": [
+    "To find similar ETFs, we compare daily returns, which is how much a price moves each day. Prices wander and can mislead. On the right, the daily returns form a line, so XLE and XOP really do move together."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 10,
+   "say": [
+    "Next, a method called PCA finds the hidden factors behind these daily moves. On the left, the first factor is by far the biggest. That's roughly the whole stock market. On the right, five factors together explain about 77% on average. So five numbers can describe each ETF, like a fingerprint."
+   ],
+   "seconds": 20
+  },
+  {
+   "slide": 11,
+   "say": [
+    "Then a method called OPTICS puts ETFs with similar fingerprints into groups, called clusters. Each dot is one ETF, and each colour is a cluster. The groups make sense. Bonds sit together, and so do energy, precious metals and banks. The right chart zooms in on the crowded part. Grey ETFs don't fit any group, so we never pair them."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 12,
+   "skip": true,
+   "say": [
+    "We compared OPTICS with two other methods. It gave us the tightest groups, in the middle chart, and the fewest pairs to test, on the left. The share that pass is about the same. So we used OPTICS."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 13,
+   "say": [
+    "Why cluster first? Because of luck. Our test lets about 1 in 20 unrelated pairs through by chance. If we test every pair, that's about 4,800 tests per window, so about 240 pairs could pass by luck. If we only test pairs in the same cluster, it's about 150 tests, and only about 8 lucky ones."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 14,
+   "say": [
+    "Inside each cluster, a pair must pass four rules. One, the gap keeps coming back to normal. That's called cointegration. Two, half of the gap closes within 60 days. Three, it crosses its average at least 12 times. Four, both ETFs move in the same direction, which is a beta above 0.",
+    "The chart shows how many pairs are left after each rule. About 15 per window pass all four."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 15,
+   "skip": true,
+   "say": [
+    "We added the fourth rule ourselves. A negative beta means the two ETFs move in opposite directions. When we tested every pair, in grey, one in five was like that. That's the same bet twice, not a hedge."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 16,
+   "say": [
+    "These are our trading rules. We enter when the z-score goes past 2, and exit when it's back to 0.5. If it goes past 3.5, we stop and take the loss. After 20 trading days, we close anyway. We put 1,000 dollars on each side.",
+    "On the right are the costs. We pay 0.05% on each side of every trade, and 1% a year to borrow the fund we short. We also test higher costs. Every strategy follows the same rules, so the comparison is fair."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 17,
+   "say": [
+    "Here are two real trades from our backtest, which replays our rules on past prices. On the left, the gap between IJR and MDY gets too wide, so we enter. It closes after 8 days. That's a converged trade, and we keep about 17 dollars after costs.",
+    "On the right, EWH and MCHI converged three times and made about 6 dollars in total. Then the gap kept growing and hit the stop, and we lost 61 dollars. So one stop can wipe out three converged trades."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 18,
+   "say": [
+    "How do our pairs do before any machine learning? We compared them with two textbook methods. Cointegration only skips the clusters and tests every pair. Distance picks the pairs whose prices look most alike.",
+    "Our pairs made 3.4% on the training years and lost 1% on validation. Both textbook methods did worse in both periods. But cash made zero, so on validation, nothing beat cash."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 19,
+   "say": [
+    "This is how trades end. Green means the gap closed, red means it hit the stop, and light grey means time ran out. Our pairs are the top bar on the left. Only about 1 in 4 trades converge, and about a third hit the stop. On the right are the outcomes our model learns from."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 20,
+   "skip": true,
+   "say": [
+    "Here we raise the costs, from normal, to double, to four times. At double costs, every strategy loses money in both periods. Our pairs go from a 3% gain to a 7% loss on the training years."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 21,
+   "say": [
+    "So why machine learning? First, moving together isn't enough. The distance pairs move most closely, but they still lost, because their gaps are too small to cover the fees. Second, our pairs are better, but not good. Third, most signals fail. Only 23% converge, and 33% hit the stop.",
+    "So we ask the model one question. When a signal appears, will the gap close in time? If it can tell, we take only those trades."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 22,
+   "say": [
+    "We tried five models. Each one learns from 2012 to 2020, using 10 facts known at the day's close, such as how wide the gap is.",
+    "Three are logistic regression, a simple formula. All three lost money on validation. Two are XGBoost, which combines many small decision trees. Only those two made money. We chose XGBoost depth 3, which did best. It made 0.70%."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 23,
+   "say": [
+    "The model gives each signal a probability, and we only trade above a threshold, or cut-off. The left chart shows the Sharpe, which is return compared with risk. The right chart shows how many trades are left.",
+    "The highest Sharpe came from only 4 trades, which could easily be a fluke. We had set a 20-trade minimum before seeing any results, so we rejected it. We chose the one circled in blue, with 27 trades."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 24,
+   "say": [
+    "Did the filter help? The light bars are our pairs without it. They lost 1% on validation and 7.4% on the final test. In dark blue, with the filter, we made 0.7%, then lost 1.7%. That looks better.",
+    "But the filter also trades much less. So the middle bars are random filters, which take the same number of trades by chance. They did about the same on validation, and better on the test. So the model showed no real skill. It helped only because it traded less."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 25,
+   "say": [
+    "Is it skill or luck? On the left, we ran 200 random filters. On the test, 72% of them beat our model.",
+    "On the right is a score called AUC, which is how well the model tells good signals from bad ones. 1 is perfect, and 0.5 is a coin flip. It fell from 0.88 on the training years to 0.51 on the test. So on new data, the model was a coin flip."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 26,
+   "say": [
+    "This is what the model used to decide. On the left, a longer bar means more influence. The top two were how many days into the window we were, and the usual size of the gap. On the right, each dot is one test signal. This shows what influenced the model. It doesn't prove the model had an edge."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 27,
+   "say": [
+    "This is the final test, run once on the sealed 2024 to 2026 data. On the left are normal costs. Our filter lost 1.68%, so holding cash was better. The only winner was cointegration only, up 1.55%.",
+    "On the right, we raise the costs. At double costs, that winner loses about 14%, because it makes far more trades. Our filter loses the least, but it still loses. We didn't change anything after seeing this."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 28,
+   "skip": true,
+   "say": [
+    "This is the same test over time. On the left, our filter, in dark blue, lost slowly. Its worst drawdown, or fall from its peak, was 3%. On the right, no strategy made money in all three years."
+   ],
+   "seconds": 15
+  },
+  {
+   "slide": 29,
+   "say": [
+    "Is any of this more than luck? We check with a score called the t-stat. In the grey band, between about minus 2 and 2, a return could just be luck. Our filter scored minus 0.90 on the test. The highest score anywhere is 0.62. So no strategy's return is clearly above zero, in any period."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 30,
+   "say": [
+    "So where does the money go? On the left is the average trade. Before costs, our pairs make about 2 dollars a trade in training and 5 on validation. That's our edge. But each trade costs about 2.50.",
+    "On the right is the profit by how trades ended. 323 trades converged and made about 6,000 dollars. But 467 hit the stop and lost about 6,300. So the stops outweigh the wins."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 31,
+   "say": [
+    "Which trades are worth taking? We sorted them by gap size, which is how much we'd make if the gap closed, compared with the fee. Small gaps, under 5 times the fee, lose money in both periods. Gaps over 10 times the fee make money in both. So we should only trade when the gap is big enough to pay for itself."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 32,
+   "skip": true,
+   "say": [
+    "We also tried changing the trading rules. Green made money, red lost money, and the black box is our rule. A few settings stay just above zero, but none does well in both training and validation. So we kept our rules."
+   ],
+   "seconds": 20
+  },
+  {
+   "slide": 33,
+   "say": [
+    "In total, we tried 87 configurations, or versions of the strategy. We picked one using only the training years. Each dot is one version. Further right is better on training, and higher up is better on validation.",
+    "If these ideas really worked, the dots on the right would also be high up. Most land near zero instead. The blue star is the one we picked, called cost-aware entry."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 34,
+   "say": [
+    "Cost-aware entry means we only trade when the gap is at least 10 times the fee. On validation, it cut our loss from 1% to 0.3%, and at double costs from 5% to 0.6%. So of the ideas we could rely on, it helped most. Different-group pairs scored higher here, but on only 47 trades.",
+    "On the right are two textbook hedging upgrades, beta-weighted legs and the Kalman hedge. They change how we balance the two sides, and both made things worse."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 35,
+   "say": [
+    "This compares our original rules, in grey, with cost-aware entry, in blue. It does better in every period, at normal and double costs. On 2024 to 2026, it lost 6.1% instead of 7.4%. So it loses less, but after 2020 it still doesn't beat cash. And this was a second look at 2024 to 2026, so it isn't a clean test."
+   ],
+   "seconds": 25
+  },
+  {
+   "slide": 36,
+   "say": [
+    "Now we'll show you the live site. We'll go through these pages in order."
+   ],
+   "zoom": "Say \"I'll switch my screen to the live site now.\" Then click New Share at the top of Zoom and pick the browser window that already has pairs-trading-proj.vercel.app open (opened 10 minutes early). Wait for the host or a teammate to confirm they can see the site.",
+   "seconds": 120,
+   "demo": [
+    [
+     "Overview",
+     "0:00-0:15",
+     "Point at the headline result.",
+     "This page has the main results. The site reads the same saved files as our slides, so the numbers match."
+    ],
+    [
+     "Universe",
+     "0:15-0:35",
+     "The window slider starts at W19. Drag it fully left to W01.",
+     "Each dot is one ETF, coloured by its cluster. Grey dots don't fit any group, so we never pair them."
+    ],
+    [
+     "Pair explorer",
+     "0:35-1:05",
+     "It opens on window W19, EEM / IEMG.",
+     "This is one pair. The prices are on top and the z-score is below, with the lines for entry, exit and stop. Each marker is a trade from the backtest. This pair passed every rule, but then the two funds drifted apart and hit the stop in April 2021."
+    ],
+    [
+     "Backtest",
+     "1:05-1:25",
+     "Choose the final test and switch from 1x to 2x costs.",
+     "Here's every strategy side by side. When I double the costs, cointegration only goes from a gain of 1.55% to a loss of 14.37%."
+    ],
+    [
+     "Pair lab",
+     "1:25-2:00",
+     "Keep the default EEM / FXI and run it.",
+     "This page is live. You can test any two ETFs with our exact rules. In this trade the gap closed, but we still lost $3.75. One fund moves much less than the other, so equal dollars on each side don't fully cancel out. Behind the site is a documented API with clear errors and health checks."
+    ]
+   ],
+   "after": "If the site has not loaded within 30 seconds, switch the share to the backup video and talk over it with the same lines. If that fails too, go back to the deck and see \"If the live site fails\" at the end. If you are ahead of time, open pairslab-engine.onrender.com/docs and show the list of endpoints."
+  },
+  {
+   "slide": 37,
+   "say": [
+    "Here's what we learned. One, when we only make 2 to 5 dollars a trade, costs decide if we win or lose. Two, a good validation result can be luck. Three, compare a filter with random filters. They beat our model 72% of the time. Four, fix the rules before seeing results.",
+    "Two things surprised us. Clustering barely raised the pass rate, from about 8% to 9%, but it removed a lot of nonsense pairs. And the textbook upgrades made our results worse."
+   ],
+   "zoom": "Before speaking: click New Share again, pick the PowerPoint window and make sure it is on slide 37. Confirm the slide is visible.",
+   "seconds": 35
+  },
+  {
+   "slide": 38,
+   "say": [
+    "We also hit some obstacles. Some pairs moved in opposite directions, so we added a rule to reject them. The distance method picked near-twins, but we kept it as the textbook has it, to be fair. We used different AI tools, so all three of us shared one dataset and one settings file. It was tempting to change things after seeing results, so we set the rules first. And our free server goes to sleep, so we wake it before the demo."
+   ],
+   "seconds": 35
+  },
+  {
+   "slide": 39,
+   "say": [
+    "These are the limits. ETFs that closed are missing, which makes every strategy look better. Equal dollars on each side still leave some market risk. We chose the model on validation, so those numbers are optimistic. The test had only 31 trades, so the results are uncertain. Real costs would be higher. And our prices stop on 4 December 2026, so the site shows history, not today's signals."
+   ],
+   "seconds": 30
+  },
+  {
+   "slide": 40,
+   "say": [
+    "Who could use this? Student funds, research teams and finance courses. The product is a tool that finds pairs and tests them honestly. The basic version would be free, and live data and alerts would be paid. First, it needs live data, user accounts and a paper-trading record, which is trading with pretend money.",
+    "For the strategy, step one is cost-aware entry, with a model that predicts profit after costs, tested on new data from 2027. Then we'd add more varied ETFs, trade more cheaply and connect live prices."
+   ],
+   "seconds": 40
+  },
+  {
+   "slide": 41,
+   "say": [
+    "So, can machine learning tell which ETF pairs trades are worth taking? In our test, no. Our pairs have a small edge, but costs and stops take it away, and the model did no better than chance. We tested it fairly, and we know what to try next. The live app, the API and our code are all on this slide. Thank you. We're happy to take your questions."
+   ],
+   "zoom": "Leave this slide shared during Q&A. To jump to a slide, type its number in Slide Show and press Enter.",
+   "seconds": 30
+  }
+ ]
+}
