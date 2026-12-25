@@ -1,7 +1,8 @@
 """Every chart for the Phase VIII learning guide and slide deck.
 
 Run from the repo root:  python -m scripts.presentation_figures
-Writes PNGs to docs/figures/guide/. It only READS saved files (data/processed, results/, research/out, models/).
+Writes the learning guide's charts to docs/figures/guide/, the simplified slide-only charts to docs/figures/deck/,
+and the numbers for the native PowerPoint charts to docs/slides/deck_data.json. It only READS saved files (data/processed, results/, research/out, models/).
 It never downloads data, never fits a trading model, and never reruns a backtest or the final test.
 The one calculation it repeats is Phase II's PCA + OPTICS on a single formation window (W01) to draw the map,
 using the same analyst1 functions and settings, so the map matches results/pairs/clusters.csv.
@@ -28,6 +29,7 @@ from common.data import load_close, load_universe, load_windows
 from common.spread import SpreadFit, pair_zscore
 
 OUT = REPO_ROOT / "docs" / "figures" / "guide"
+DECK = REPO_ROOT / "docs" / "figures" / "deck"
 RES = REPO_ROOT / "results"
 RESEARCH = REPO_ROOT / "research" / "out"
 
@@ -1129,6 +1131,190 @@ def pair_correlations() -> dict:
     return out
 
 
+# ---------------------------------------------------------------- simplified charts, slides only (25 Dec)
+# The slides carry one point each, so these charts show only what the speaker says. The detailed versions above stay in the guide.
+
+
+def save_deck(fig, name: str) -> None:
+    DECK.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(DECK / f"{name}.png", bbox_inches="tight")
+    plt.close(fig)
+    print(f"  deck/{name}.png")
+
+
+def _pair_gap(etf1: str, etf2: str, window: str):
+    """z-score of a selected pair over its formation year and trading half, plus its trades."""
+    w = load_windows().set_index("window_id").loc[window]
+    row = pd.read_csv(RES / "pairs" / "selected_pairs.csv").query("window_id == @window and method == 'ml' and etf1 == @etf1 and etf2 == @etf2").iloc[0]
+    fit = SpreadFit(alpha=row.alpha, beta=row.beta, spread_mean=row.spread_mean, spread_std=row.spread_std, n_obs=252)
+    p = load_close()[[etf1, etf2]].loc[w.formation_start:w.trading_end]
+    tr = pd.read_parquet(RES / "baselines" / "ml_nofilter_train_1x" / "trades.parquet")
+    tr = tr[(tr.window_id == window) & (tr.etf1 == etf1) & (tr.etf2 == etf2)].sort_values("signal_date")
+    return w, pair_zscore(p[etf1], p[etf2], fit), tr
+
+
+def deck_trade() -> None:
+    """Slide 4: the gap between XLE and XOP, the two 'too wide' lines, and where we got in and out."""
+    w, z, tr = _pair_gap("XLE", "XOP", "W01")
+    fig, ax = plt.subplots(figsize=(7.2, 3.85))
+    ax.axvspan(w.formation_start, w.formation_end, color="#eeeeee", zorder=0)
+    ax.plot(z.index, z, color="#333333", lw=1.2)
+    for s in (2, -2):
+        ax.axhline(s, color="#1d4e89", ls="--", lw=1.4)
+    ax.text(1.01, 2, "too wide", color="#1d4e89", va="center", fontsize=12, transform=ax.get_yaxis_transform())
+    ax.text(1.01, 0, "normal", color="#555555", va="center", fontsize=12, transform=ax.get_yaxis_transform())
+    ax.text(1.01, -2, "too wide", color="#1d4e89", va="center", fontsize=12, transform=ax.get_yaxis_transform())
+    ax.axhline(0, color="#999999", lw=0.8)
+    colour = {"converge": GOOD, "stop": BAD}
+    for t in tr.itertuples():
+        ax.scatter(t.signal_date, t.signal_z, marker="^", color="#1d4e89", s=90, zorder=3)
+        ax.scatter(t.exit_signal_date, t.exit_z, marker="o", color=colour[t.exit_reason], s=80, zorder=3)
+    mid = w.formation_start + (w.formation_end - w.formation_start) / 2
+    ax.text(mid, 4.55, "Learn the normal gap", ha="center", fontsize=12.5, color="#555555", fontweight="bold")
+    ax.text(w.trading_start + (w.trading_end - w.trading_start) / 2, 4.55, "Trade", ha="center", fontsize=12.5, color="#555555", fontweight="bold")
+    ax.legend(handles=[plt.Line2D([], [], marker="^", ls="", ms=9, color="#1d4e89", label="open the trade"),
+                       plt.Line2D([], [], marker="o", ls="", ms=8, color=GOOD, label="gap closed"),
+                       plt.Line2D([], [], marker="o", ls="", ms=8, color=BAD, label="gap kept growing")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=12)
+    ax.set_ylim(-5, 5.2)
+    ax.set_ylabel("Size of the gap (z-score)", fontsize=12)
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    ax.tick_params(labelsize=11)
+    ax.grid(visible=False)
+    save_deck(fig, "deck_trade")
+
+
+def _one_trade(etf1: str, etf2: str, window: str, pick, name: str) -> dict:
+    """Slide 17: one trade from entry to exit, with the three rule lines and the result after costs."""
+    _, z, tr = _pair_gap(etf1, etf2, window)
+    t = pick(tr)
+    z = z.loc[t.signal_date - pd.Timedelta(days=14):t.exit_date + pd.Timedelta(days=10)]
+    sign = 1 if t.signal_z > 0 else -1
+    won = t.exit_reason == "converge"
+    fig, ax = plt.subplots(figsize=(5.7, 3.1))
+    ax.axvspan(t.signal_date, t.exit_signal_date, color="#1d4e89", alpha=0.07)
+    ax.plot(z.index, z * sign, color="#333333", lw=1.8)
+    for lvl, col, lab in [(3.5, BAD, "stop 3.5"), (2, "#1d4e89", "enter 2"), (0.5, GOOD, "exit 0.5")]:
+        ax.axhline(lvl, color=col, ls="--", lw=1.2)
+        ax.text(1.01, lvl, lab, color=col, fontsize=12, va="center", transform=ax.get_yaxis_transform())
+    ax.scatter(t.signal_date, t.signal_z * sign, marker="^", color="#1d4e89", s=110, zorder=3)
+    ax.scatter(t.exit_signal_date, t.exit_z * sign, marker="o", color=GOOD if won else BAD, s=100, zorder=3)
+    ax.set_ylim(-1.2, 4.5)
+    ax.set_ylabel("z-score", fontsize=12)
+    ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=0, interval=2))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    ax.tick_params(labelsize=11)
+    ax.grid(visible=False)
+    save_deck(fig, name)
+    return {"net": round(float(t.net_pnl), 2), "days": int(t.holding_days), "when": t.signal_date.strftime("%B %Y"), "reason": t.exit_reason}
+
+
+def deck_two_trades() -> dict:
+    """A typical win (same trade as annotated_trade) and a typical stop (the average stop loses about $14)."""
+    return {"win": _one_trade("IJR", "MDY", "W08", lambda d: d[d.signal_date.dt.strftime("%Y-%m") == "2015-07"].iloc[0], "deck_win"),
+            "loss": _one_trade("XLE", "XOP", "W01", lambda d: d[d.exit_reason == "stop"].iloc[0], "deck_loss")}
+
+
+def deck_groups() -> None:
+    """Slide 11: the W01 fingerprint map with plain group names instead of 100 tickers."""
+    w = load_windows().set_index("window_id").loc["W01"]
+    fp, _ = clustering.pca_fingerprints(clustering.formation_returns(load_close().loc[w.formation_start:w.formation_end]))
+    lab = pd.read_csv(RES / "pairs" / "clusters.csv").query("window_id == 'W01' and clusterer == 'optics'").set_index("ticker").cluster_id.reindex(fp.index)
+    # name each group by a member, so the names cannot drift from the saved clusters
+    named = [("BND", "Bonds", "#1d4e89", (0, 12), "center"), ("GLD", "Gold, silver and miners", "#b8860b", (0, 14), "center"),
+             ("USO", "Commodities", "#7a5c99", (0, 14), "center")]
+    fig, ax = plt.subplots(figsize=(6.1, 4.3))
+    done = lab == -1
+    ax.scatter(fp.PC1[done], fp.PC2[done], s=45, color="#cfcfcf", label="no group")
+    for t, name, col, off, ha in named:
+        m = lab == lab[t]
+        ax.scatter(fp.PC1[m], fp.PC2[m], s=60, color=col, edgecolor="white", lw=0.5)
+        ax.annotate(name, (fp.PC1[m].mean(), fp.PC2[m].max()), xytext=off, textcoords="offset points", ha=ha, fontsize=13, color=col, fontweight="bold")
+        done = done | m
+    ax.scatter(fp.PC1[~done], fp.PC2[~done], s=60, color=GOOD, edgecolor="white", lw=0.5)
+    ax.annotate("Stock funds\n(6 groups)", (fp.PC1[~done].min(), fp.PC2[~done].median()), xytext=(-14, 0), textcoords="offset points", ha="right", va="center",
+                fontsize=13, color=GOOD, fontweight="bold")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlabel("ETFs close together move alike", fontsize=12)
+    ax.legend(loc="lower left", fontsize=12)
+    ax.margins(x=0.08, y=0.13)
+    ax.grid(visible=False)
+    save_deck(fig, "deck_groups")
+
+
+def deck_ideas() -> None:
+    """Slide 33: each tested idea as a dot, training result across, validation result up."""
+    v = pd.read_csv(RESEARCH / "variants_table.csv").dropna(subset=["ML train 1x %", "ML val 1x %"]).set_index("variant")
+    x, y = v["ML train 1x %"], v["ML val 1x %"]
+    fig, ax = plt.subplots(figsize=(11.8, 3.75))
+    ax.axhline(0, color="#999999", lw=1)
+    ax.axvline(0, color="#999999", lw=1)
+    ax.scatter(x, y, s=75, color="#bdbdbd", edgecolor="white", lw=0.5, zorder=2)
+    for name, text, col, off, ha in [("gap >= 10x costs", "Only big gaps\n(our pick)", COL["ml_filtered"], (12, -14), "left"),
+                                     ("frozen rules (reference)", "Our original rules", "#1a1a1a", (0, -42), "center")]:
+        ax.scatter(x[name], y[name], s=170, color=col, zorder=4)
+        ax.annotate(text, (x[name], y[name]), xytext=off, textcoords="offset points", ha=ha, va="center", fontsize=13, fontweight="bold", color=col,
+                    zorder=5)
+    ax.set_xlim(-27, 15.5)
+    ax.set_ylim(-12, 4)
+    ax.set_yticks([-10, -5, 0])
+    for a in (ax.xaxis, ax.yaxis):
+        a.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda t, _: f"{t:+.0f}%" if t else "0%"))
+    ax.set_xlabel("Return on the training years (further right is better)", fontsize=13)
+    ax.set_ylabel("Return on validation\n(higher is better)", fontsize=13)
+    ax.tick_params(labelsize=12)
+    ax.grid(visible=False)
+    save_deck(fig, "deck_ideas")
+
+
+def deck_simple_numbers(trades: dict) -> dict:
+    """Numbers behind the simplified native charts, all read from saved results (only the PCA shares are recomputed, as in the map)."""
+    from sklearn.decomposition import PCA
+    from sklearn.preprocessing import StandardScaler
+
+    close = load_close()
+    shares = [PCA(5).fit(StandardScaler().fit_transform(clustering.formation_returns(close.loc[w.formation_start:w.formation_end]).to_numpy())).explained_variance_ratio_
+              for w in load_windows().itertuples()]
+    shares = np.mean(shares, axis=0)
+    cc = pd.read_csv(RES / "pairs" / "cluster_comparison.csv")
+    assert abs(shares.sum() - cc[cc.clusterer == "optics"].pca_variance_explained.mean()) < 1e-3, "PCA shares do not match Phase II"
+    ts = pd.read_csv(RES / "pairs" / "tests_summary.csv").groupby("method")[["n_candidates", "expected_false_passes_at_5pct"]].mean()
+    b = pd.read_csv(RES / "baselines" / "summary.csv")
+    b = b[b.cost_mult == 1].set_index(["strategy", "split"]).total_return
+    o = pd.read_parquet(RES / "opportunities.parquet")
+    pv = pd.read_parquet(RES / "predictions.parquet").merge(o[["opp_id", "split", "label"]], on="opp_id")
+    ot = pd.read_parquet(RES / "phase5" / "opportunities.parquet")
+    pt = pd.read_parquet(RES / "phase5" / "predictions.parquet").merge(ot[["opp_id", "split", "label"]], on="opp_id")
+    auc = lambda d: round(float(roc_auc_score(d.label, d.prob)), 2)
+    sh = pd.read_csv(RES / "phase5" / "shap_importance.csv").set_index("feature").mean_absolute_shap.sort_values(ascending=False)
+    t = pd.read_csv(RES / "stats" / "t_stats.csv")
+    t = t[(t.cost_mult == 1) & (t.strategy != "cash")]
+    g = pd.read_csv(RESEARCH / "diagnosis_by_gap_vs_cost.csv").query("method == 'ml'").copy()
+    g["band"] = g.gap_vs_cost.map({"<1x": "small", "1-3x": "small", "3-5x": "small", "5-10x": "middle", "10-20x": "big", ">20x": "big"})
+    g["total"] = g.n * g.net_usd
+    g = g.groupby(["band", "split"])[["n", "total"]].sum()
+    v = pd.read_csv(RESEARCH / "variants_table.csv")
+    beat = json.loads((RES / "phase5" / "random_filter_summary.json").read_text())
+    runs = pd.read_csv(RES / "phase5" / "random_filter_runs.csv")
+    ret = [c for c in runs.columns if "return" in c][0]
+    return {
+        "pca": [round(float(x) * 100, 1) for x in shares],
+        "groups": {k: int(n) for k, n in load_universe().group.value_counts().items()},
+        "luck": {m: [round(ts.loc[m, "n_candidates"]), round(ts.loc[m, "expected_false_passes_at_5pct"], 1)] for m in ["coint", "ml"]},
+        "baseline": {k: [round(float(b[(k, s)]) * 100, 1) for s in ["train", "val"]] for k in ["ml_nofilter", "distance", "coint"]},
+        "auc": {"train": auc(pv[pv.split == "train"]), "val": auc(pv[pv.split == "val"]), "test": auc(pt)},
+        "random_beat_test": round(100 * float((runs[ret] > beat["model_test_return"]).mean())),
+        "shap": {k: round(float(x), 3) for k, x in sh.items()},
+        "best_t": {k: round(float(x), 2) for k, x in t.groupby("strategy").t_newey_west.max().items()},
+        "gap_bands": {k: [round(float(g.loc[(k, s), "total"] / g.loc[(k, s), "n"]), 2) for s in ["train", "val"]] for k in ["small", "middle", "big"]},
+        "ideas_shown": len(v.dropna(subset=["ML train 1x %", "ML val 1x %"])),
+        "trades": trades,
+    }
+
+
 def deck_data() -> None:
     """Numbers for the native PowerPoint charts in docs/slides/build_deck.js, read from saved results."""
     s = pd.read_csv(RES / "phase5" / "strategy_summary.csv").pivot(index="strategy", columns="cost_mult", values="total_return")
@@ -1149,7 +1335,8 @@ def deck_data() -> None:
         "models": model_numbers(),
         "filter_effect": filter_effect(),
         "pair_corr": pair_correlations(),
-        "img": {p.stem: list(Image.open(p).size) for p in sorted(OUT.glob("*.png"))},
+        "simple": deck_simple_numbers(deck_two_trades()),
+        "img": {p.stem: list(Image.open(p).size) for p in sorted(OUT.glob("*.png")) + sorted(DECK.glob("*.png"))},
     }
     dst = REPO_ROOT / "docs" / "slides" / "deck_data.json"
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -1167,7 +1354,8 @@ def main() -> None:
         annotated_trade, baseline_equity, exit_mix, cost_stress_trainval,
         broken_pair, label_balance, threshold_sweep, roc_curves, shap_bars, shap_distribution, random_filters,
         test_equity_and_drawdown, test_cost_stress, t_stats, test_by_year,
-        gross_vs_net, net_by_gap, variants_train_vs_val, variants_sharpe, rule_grids, second_look, copy_existing, deck_data,
+        gross_vs_net, net_by_gap, variants_train_vs_val, variants_sharpe, rule_grids, second_look, copy_existing,
+        deck_trade, deck_groups, deck_ideas, deck_data,
     ]:
         f()
 

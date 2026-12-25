@@ -1372,6 +1372,99 @@
    ]
   }
  },
+ "simple": {
+  "pca": [
+   52.3,
+   10.9,
+   6.5,
+   4.2,
+   3.0
+  ],
+  "groups": {
+   "sector": 34,
+   "country": 26,
+   "broad": 16,
+   "bond": 14,
+   "commodity": 10
+  },
+  "luck": {
+   "coint": [
+    4836,
+    241.8
+   ],
+   "ml": [
+    158,
+    7.9
+   ]
+  },
+  "baseline": {
+   "ml_nofilter": [
+    3.4,
+    -1.0
+   ],
+   "distance": [
+    -19.6,
+    -3.9
+   ],
+   "coint": [
+    -10.7,
+    -22.8
+   ]
+  },
+  "auc": {
+   "train": 0.88,
+   "val": 0.58,
+   "test": 0.51
+  },
+  "random_beat_test": 72,
+  "shap": {
+   "days_since_window_start": 0.225,
+   "spread_std": 0.165,
+   "corr_60d": 0.164,
+   "half_life": 0.148,
+   "spy_return_20d": 0.069,
+   "z_change_5d": 0.049,
+   "corr_stability_60d": 0.04,
+   "z": 0.027,
+   "vix": 0.021,
+   "same_group": 0.001
+  },
+  "best_t": {
+   "coint": 0.2,
+   "distance": -3.15,
+   "ml_filtered": 0.4,
+   "ml_nofilter": 0.62
+  },
+  "gap_bands": {
+   "small": [
+    -3.09,
+    -2.36
+   ],
+   "middle": [
+    -2.44,
+    0.14
+   ],
+   "big": [
+    2.18,
+    5.35
+   ]
+  },
+  "ideas_shown": 28,
+  "trades": {
+   "win": {
+    "net": 17.13,
+    "days": 8,
+    "when": "July 2015",
+    "reason": "converge"
+   },
+   "loss": {
+    "net": -19.56,
+    "days": 7,
+    "when": "June 2012",
+    "reason": "stop"
+   }
+  }
+ },
  "img": {
   "00_headline_final_test": [
    1969,
@@ -1536,6 +1629,26 @@
   "A9_phase6_example_pair": [
    1251,
    709
+  ],
+  "deck_groups": [
+   1316,
+   920
+  ],
+  "deck_ideas": [
+   2567,
+   799
+  ],
+  "deck_loss": [
+   1228,
+   656
+  ],
+  "deck_trade": [
+   1559,
+   819
+  ],
+  "deck_win": [
+   1228,
+   656
   ]
  }
 }
