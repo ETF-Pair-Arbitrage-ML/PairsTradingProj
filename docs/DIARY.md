@@ -553,19 +553,18 @@ No number, result or model changed. The talk is still 20:55 in full and 18:35 wi
 
 **Why.** Code is the source of the deck, so edits have to live there. Leaving the split to the team means nobody has to re-edit slides if they change who presents what.
 
-## 25 Dec 2026 · Phase VIII · Lincoln's Claude: simpler slides, and a script that matches them
+## 25 Dec 2026 · Phase VIII · Lincoln's Claude: a simpler script for the submitted deck
 
-**Challenge.** Lincoln found the slides too dense, and the spoken script did not explain what was on them. Some slides showed two or three charts for one point, and some key findings were never said out loud. The deck's speaker notes and the Word script also had different words.
+**Challenge.** The slides are already submitted, but the spoken script did not explain them directly. Some key findings were never said out loud, and the words were harder than the slides.
 
-**What we did.**
-- Each slide now makes one point in the pale-blue box, with one simple picture. The HOW and WHY lines, second tables and most jargon are gone. "Formation window" is now "round", and "converged" is now "the gap closed".
-- Eight slides are hidden (9, 12, 15, 20, 26, 28, 29, 32), so 33 are shown in about 19 minutes. Hidden slides stay in their step and open by number during questions. The detailed charts are still in the learning guide.
-- The words live in one file, `docs/slides/speaker_script.json`. `build_deck.js` puts them in the speaker notes and `scripts/build_presenter_script.py` writes the Word script from them, so the two cannot drift apart. Every key finding is spoken on its own slide.
+**What we did.** Rewrote the script for all 41 slides in short, plain sentences. Every key finding is now spoken on its own slide. The words are in `docs/slides/speaker_script.json`, and `scripts/build_presenter_script.py` turns them into `docs/slides/Full_Presenter_Script.docx`. The deck was not changed.
 
-**Corrected along the way.** These were wording errors. No result changed.
-- The script said five factors explain about 77% of daily moves "in every window". 77% is the average, and single windows run from 68% to 85%.
-- The EWH / MCHI slide said "three small wins, then one stop". One of those three lost $15.91 even though its gap closed, and another trade timed out. The slide now shows a more typical stop, XLE / XOP in June 2012 (-$19.56; the average stop loses about $14).
-- "Cost-aware entry helped most" did not match its own chart, where different-group pairs scored higher. The slide now says it cut the loss, and that it was picked on the training years.
-- Slides 13 and 14 used slightly different averages (4,807 and 154 tests against 4,836 and 158). Both now use all 30 windows.
+**Found while checking the slides against the data.** No result changed, and the script says the correct thing in each case.
+- Slide 17 says "three small wins". One of those three trades lost $15.91. Together they made $6.33, and the stop then lost $61.17.
+- Slide 34 says cost-aware entry "helped most", but different-group pairs scored higher, on only 47 trades.
+- Slide 5 calls EEM and IEMG "same index, two issuers". Both are iShares funds on two very similar MSCI indexes.
+- Slide 37's pass rates (9.4% and 8.2%) were counted before the fourth rule was added. With all four rules they are 9.2% and 6.6%.
+- Slides 13 and 14 average different windows (24 and 30), so their pair counts differ slightly.
+- The old script said five factors explain 77% of daily moves "in every window". 77% is the average.
 
-**Why.** The audience hears each slide once. If the slide and the speaker say the same thing in the same words, they can follow it.
+**Why.** The audience hears each slide once. If the speaker says what the slide says, in the same simple words, they can follow it.
